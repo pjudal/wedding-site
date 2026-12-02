@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { readAlbumObject } from "@/lib/photos";
 import { notFound, redirect } from "next/navigation";
@@ -9,18 +9,25 @@ import { WeddingDetails } from "@/components/WeddingDetails";
 import { Travel } from "@/components/Travel";
 import { firsts, weddingPages } from "@/content";
 
+async function readPublishedAlbum() {
+  "use cache";
+  cacheTag("published-photo-album");
+  cacheLife("minutes");
+  const saved = await readAlbumObject("published.json");
+  return {
+    album: saved ? await saved.json() : null,
+    revision: saved?.headers.get("etag") ?? "published-album",
+  };
+}
+
 async function PublishedPhotoAlbum() {
-  await connection();
-  let album: unknown;
-  let revision: string | null = null;
   try {
-    const saved = await readAlbumObject("published.json");
-    album = saved ? await saved.json() : null;
-    revision = saved?.headers.get("etag") ?? null;
+    const { album, revision } = await readPublishedAlbum();
+    return <PhotoAlbum key={revision} initialAlbum={album} />;
   } catch {
-    // Let the client retry through the album endpoint if storage is temporarily unavailable.
+    // Retry through the album endpoint if storage is temporarily unavailable.
+    return <PhotoAlbum />;
   }
-  return <PhotoAlbum key={revision ?? "published-album"} initialAlbum={album} />;
 }
 
 export function generateStaticParams() {

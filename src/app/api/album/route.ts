@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import sharp from "sharp";
 import { randomUUID } from "node:crypto";
 import { isAlbumDraftKey, readAlbumObject, readOnlineAlbumDraft, saveOnlineAlbumDraft, writeAlbumObject } from "@/lib/photos";
@@ -107,6 +108,8 @@ export async function POST(request: Request) {
       const pages = JSON.parse(new TextDecoder().decode(bytes));
       if (!validManifest(pages)) return Response.json({ error: "Invalid album." }, { status: 400 });
       await writeAlbumObject("published.json", bytes, "application/json");
+      revalidateTag("published-photo-album", { expire: 0 });
+      revalidatePath("/photos");
       return Response.json({ ok: true });
     }
     return Response.json({ error: "Unknown album action." }, { status: 400 });
