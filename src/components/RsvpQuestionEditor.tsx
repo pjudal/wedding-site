@@ -45,6 +45,30 @@ export function RsvpQuestionEditor() {
     setStatus("");
   }
 
+  function moveField(index: number, delta: -1 | 1) {
+    const destination = index + delta;
+    if (destination < 0 || destination >= questions.length) return;
+
+    const reordered = [...questions];
+    const field = questions[index];
+    const neighbor = questions[destination];
+    // Page breaks stay at their positions as fields move between pages.
+    reordered[index] = { ...neighbor, startsPage: field.startsPage };
+    reordered[destination] = { ...field, startsPage: neighbor.startsPage };
+
+    const earlier = new Set<string>();
+    for (const question of reordered) {
+      if (question.condition && !earlier.has(question.condition.questionId) &&
+        questions.some((candidate) => candidate.id === question.condition?.questionId)) {
+        setStatus("Move the follow-up after its trigger question, or change its reveal rule first.");
+        return;
+      }
+      earlier.add(question.id);
+    }
+    setQuestions(reordered);
+    setStatus(`Field moved to position ${destination + 1}.`);
+  }
+
   async function publish() {
     if (!validateQuestions(questions)) {
       setStatus("Check field labels, content, answer options, and reveal rules.");
@@ -99,6 +123,16 @@ export function RsvpQuestionEditor() {
           const display = isDisplayField(question.type);
           return <fieldset key={question.id} className="grid gap-3 rounded-2xl border border-dusk-200 bg-white p-4">
             <legend className="px-2 font-semibold">Field {index + 1}</legend>
+            <div className="flex flex-wrap gap-2">
+              {([-1, 1] as const).map((delta) => (
+                <button key={delta} type="button" disabled={index + delta < 0 || index + delta >= questions.length}
+                  aria-label={`Move field ${index + 1} ${delta === -1 ? "up" : "down"}`}
+                  className="min-h-10 rounded-lg bg-dusk-50 px-3 text-sm font-semibold hover:bg-butter-200 disabled:opacity-50"
+                  onClick={() => moveField(index, delta)}>
+                  {delta === -1 ? "↑ Move up" : "↓ Move down"}
+                </button>
+              ))}
+            </div>
             {index > 0 && <label className="flex items-center gap-2">
               <input type="checkbox" checked={question.startsPage !== false} onChange={(event) => update(question.id, { startsPage: event.target.checked })} />
               Start on a new page
