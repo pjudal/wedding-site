@@ -17,10 +17,14 @@ export function RsvpQuestionEditor() {
   const [pageIndex, setPageIndex] = useState(0);
   const pages = preview ? questionPages(questions, answers) : [];
 
-  function addField(startsPage: boolean) {
+  const [fieldMenu, setFieldMenu] = useState<"field" | "page" | null>(null);
+
+  function addField(type: Question["type"]) {
+    const startsPage = fieldMenu === "page";
     setQuestions((current) => [...current, {
-      id: crypto.randomUUID(), label: "", type: "short text", required: false, options: [], startsPage,
+      id: crypto.randomUUID(), label: "", type, required: false, options: [], startsPage,
     }]);
+    setFieldMenu(null);
   }
 
   useEffect(() => {
@@ -145,9 +149,22 @@ export function RsvpQuestionEditor() {
           </fieldset>;
         })}
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={questions.length >= 20} className={button} onClick={() => addField(false)}>Add field</button>
-          <button type="button" disabled={!questions.length || questions.length >= 20} className={button} onClick={() => addField(true)}>Add next page</button>
+          <button type="button" disabled={questions.length >= 20} className={button} aria-expanded={fieldMenu === "field"} onClick={() => setFieldMenu(fieldMenu === "field" ? null : "field")}>Add field</button>
+          <button type="button" disabled={!questions.length || questions.length >= 20} className={button} aria-expanded={fieldMenu === "page"} onClick={() => setFieldMenu(fieldMenu === "page" ? null : "page")}>Add next page</button>
         </div>
+        {fieldMenu && <fieldset className="flex flex-wrap gap-2 rounded-xl border border-dusk-200 bg-white p-3">
+          <legend className="px-2 text-sm font-semibold">{fieldMenu === "page" ? "First field on the next page" : "Choose a field type"}</legend>
+          {([
+            ["Question", "short text"],
+            ["Plain text / description", "instructions"],
+            ["Image", "image"],
+            ["QR code", "QR code"],
+          ] as const).map(([label, type]) => (
+            <button key={type} type="button" className="rounded-lg bg-dusk-50 px-3 py-2 text-sm font-semibold hover:bg-butter-200" onClick={() => addField(type)}>
+              {label}
+            </button>
+          ))}
+        </fieldset>}
         <button type="button" disabled={busy} className={button} onClick={() => void publish()}>Publish questions</button>
       </>}
     </fieldset>}
