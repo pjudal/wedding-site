@@ -1,19 +1,24 @@
 import { QrCode } from "./QrCode";
-import type { Question } from "@/lib/rsvp-questions";
+import { useState } from "react";
+import { isRsvpImageSource, type Question } from "@/lib/rsvp-questions";
 
 export function RsvpQuestionField({ question, value, onChange }: {
   question: Question;
   value: string[];
   onChange: (value: string[]) => void;
 }) {
+  const [failedSource, setFailedSource] = useState<string>();
   const input = "w-full rounded-xl border border-dusk-200 bg-white px-4 py-3";
   if (question.type === "instructions") {
     return <p className="whitespace-pre-wrap break-words text-dusk-700">{question.content}</p>;
   }
   if (question.type === "image") {
-    if (!question.content?.startsWith("https://")) return null;
+    if (!question.content || !isRsvpImageSource(question.content)) return null;
+    if (failedSource === question.content) {
+      return <p className="text-sm text-dusk-700">This image couldn’t load.</p>;
+    }
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={question.content} alt={question.label} referrerPolicy="no-referrer" className="max-h-64 max-w-full rounded-xl object-contain" />;
+    return <img src={question.content} alt={question.label} referrerPolicy="no-referrer" onError={() => setFailedSource(question.content)} className="max-h-64 max-w-full rounded-xl object-contain" />;
   }
   if (question.type === "QR code") {
     return <QrCode value={question.content ?? ""} className="size-44 bg-white p-4" />;

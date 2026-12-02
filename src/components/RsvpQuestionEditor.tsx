@@ -69,6 +69,22 @@ export function RsvpQuestionEditor() {
     setStatus(`Field moved to position ${destination + 1}.`);
   }
 
+  async function uploadImage(id: string, file: File) {
+    setBusy(true);
+    setStatus("Uploading image…");
+    try {
+      const response = await fetch("/api/rsvp/images", { method: "POST", body: file });
+      const result = await response.json();
+      if (!response.ok || typeof result.src !== "string") throw new Error(result.error || "Couldn’t upload the image.");
+      update(id, { content: result.src });
+      setStatus("Image uploaded. Preview it before publishing.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Couldn’t upload the image.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function publish() {
     if (!validateQuestions(questions)) {
       setStatus("Check field labels, content, answer options, and reveal rules.");
@@ -123,6 +139,21 @@ export function RsvpQuestionEditor() {
           const display = isDisplayField(question.type);
           return <fieldset key={question.id} className="grid gap-3 rounded-2xl border border-dusk-200 bg-white p-4">
             <legend className="px-2 font-semibold">Field {index + 1}</legend>
+            <label className="grid gap-1">Change field type
+              <select className={input} value={question.type} onChange={(event) => {
+                const type = event.target.value as Question["type"];
+                update(question.id, {
+                  type,
+                  options: isChoiceField(type) ? question.options : [],
+                  required: !isDisplayField(type) && question.required,
+                });
+                if (!isChoiceField(type) && questions.some((field) => field.condition?.questionId === question.id)) {
+                  setStatus("Update the reveal rules for fields that depend on this question before publishing.");
+                }
+              }}>
+                {questionTypes.map((type) => <option key={type}>{type}</option>)}
+              </select>
+            </label>
             <div className="flex flex-wrap gap-2">
               {([-1, 1] as const).map((delta) => (
                 <button key={delta} type="button" disabled={index + delta < 0 || index + delta >= questions.length}
@@ -140,20 +171,20 @@ export function RsvpQuestionEditor() {
             <label className="grid gap-1">{display ? "Heading or image description" : "Question text"}
               <input className={input} maxLength={160} value={question.label} onChange={(event) => update(question.id, { label: event.target.value })} />
             </label>
-            <label className="grid gap-1">Field type
-              <select className={input} value={question.type} onChange={(event) => {
-                const type = event.target.value as Question["type"];
-                update(question.id, { type, options: isChoiceField(type) ? question.options : [], required: !isDisplayField(type) && question.required });
-              }}>
-                {questionTypes.map((type) => <option key={type}>{type}</option>)}
-              </select>
-            </label>
             {choice && <label className="grid gap-1">Answer options, one per line
               <textarea className={input} rows={3} value={question.options.join("\n")} placeholder={"Yes\nNo"}
                 onChange={(event) => update(question.id, { options: event.target.value.split("\n") })} />
             </label>}
+            {question.type === "image" && <label className="grid gap-1">
+              Upload image (PNG, JPEG, or WebP, up to 2 MB)
+              <input type="file" accept="image/png,image/jpeg,image/webp" className={input} onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void uploadImage(question.id, file);
+              }} />
+            </label>}
             {display ? <label className="grid gap-1">
-              {question.type === "instructions" ? "Instruction text" : question.type === "image" ? "Direct HTTPS image link" : "Link or text to encode"}
+              {question.type === "instructions" ? "Instruction text" : question.type === "image" ? "Image source (upload a file or paste a direct HTTPS image link)" : "Link or text to encode"}
               <textarea className={input} rows={3} maxLength={2000} value={question.content ?? ""}
                 onChange={(event) => update(question.id, { content: event.target.value })} />
             </label> : <label className="flex items-center gap-2"><input type="checkbox" checked={question.required}

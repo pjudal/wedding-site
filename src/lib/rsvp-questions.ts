@@ -40,6 +40,15 @@ export function questionPages(questions: Question[], answers: Answers) {
   return pages.filter((page) => page.length > 0);
 }
 
+export function isRsvpImageSource(value: string) {
+  if (/^\/api\/rsvp\/images\?id=[a-f0-9-]{36}$/.test(value)) return true;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function validateQuestions(value: unknown): value is Question[] {
   if (!Array.isArray(value) || value.length > 20) return false;
   const seen = new Map<string, Question>();
@@ -53,13 +62,7 @@ export function validateQuestions(value: unknown): value is Question[] {
     if (question.startsPage !== undefined && typeof question.startsPage !== "boolean") return false;
     if (isDisplayField(question.type)) {
       if (question.required || typeof question.content !== "string" || !question.content.trim() || question.content.length > 2000) return false;
-      if (question.type === "image") {
-        try {
-          if (new URL(question.content).protocol !== "https:") return false;
-        } catch {
-          return false;
-        }
-      }
+      if (question.type === "image" && !isRsvpImageSource(question.content)) return false;
     }
     const isChoice = isChoiceField(question.type);
     if (isChoice ? question.options.length < 2 : question.options.length > 0) return false;
