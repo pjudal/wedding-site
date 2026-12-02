@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { readAlbumObject } from "@/lib/photos";
 import { notFound, redirect } from "next/navigation";
-import { PhotoAlbum } from "@/components/PhotoAlbum";
+import { AlbumLoading, PhotoAlbum } from "@/components/PhotoAlbum";
 import { Faq } from "@/components/Faq";
 import { Rsvp } from "@/components/Rsvp";
 import { WeddingDetails } from "@/components/WeddingDetails";
@@ -12,13 +12,15 @@ import { firsts, weddingPages } from "@/content";
 async function PublishedPhotoAlbum() {
   await connection();
   let album: unknown;
+  let revision: string | null = null;
   try {
     const saved = await readAlbumObject("published.json");
     album = saved ? await saved.json() : null;
+    revision = saved?.headers.get("etag") ?? null;
   } catch {
     // Let the client retry through the album endpoint if storage is temporarily unavailable.
   }
-  return <PhotoAlbum initialAlbum={album} />;
+  return <PhotoAlbum key={revision ?? "published-album"} initialAlbum={album} />;
 }
 
 export function generateStaticParams() {
@@ -56,14 +58,14 @@ export default async function WeddingPage({ params }: PageProps<"/[section]">) {
 
   return (
     <main className="min-h-[70svh] bg-cream pt-16">
-      <div className={`mx-auto py-16 md:px-8 md:py-24 ${section === "photos" ? "max-w-[90rem] px-3" : "max-w-5xl px-5"}`}>
+      <div className={`mx-auto md:px-8 ${section === "photos" ? "max-w-[90rem] px-3 pt-3 pb-10" : "max-w-5xl px-5 py-16 md:py-24"}`}>
         <header className="text-center">
           <h1 className="font-serif text-5xl text-dusk-900 md:text-7xl">{page.title}</h1>
           {"intro" in page && <p className="mt-4 text-dusk-700">{page.intro}</p>}
         </header>
 
-        {section === "photos" && <div className="mt-8">
-          <Suspense fallback={<p role="status" className="text-center text-sm text-dusk-700">Opening the album…</p>}>
+        {section === "photos" && <div className="mt-3">
+          <Suspense fallback={<AlbumLoading />}>
             <PublishedPhotoAlbum />
           </Suspense>
         </div>}

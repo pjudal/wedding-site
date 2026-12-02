@@ -211,6 +211,14 @@ async function postAlbum(action: "photo" | "publish" | "draft-photo" | "draft-sa
   }
 }
 
+export function AlbumLoading() {
+  return (
+    <div role="status" className="album-cover mx-auto grid aspect-[3/4] w-full max-w-[min(36rem,56svh)] place-items-center rounded-r-lg text-sm text-white">
+      Opening the album…
+    </div>
+  );
+}
+
 export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; initialAlbum?: unknown }) {
   const admin = adminKey !== undefined;
   const [published, setPublished] = useState<"loading" | "ready" | "missing" | "failed">(
@@ -798,10 +806,11 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     );
   }
 
+  if (!admin && published === "loading") return <AlbumLoading />;
+
   if (!admin && published !== "ready") {
     const message = published === "missing" ? "Our photo album is coming soon."
-      : published === "failed" ? "The album couldn’t load. Please try refreshing."
-      : "Opening the album…";
+      : "The album couldn’t load. Please try refreshing.";
     return <p role="status" className="text-center text-sm text-dusk-700">{message}</p>;
   }
 
@@ -872,7 +881,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
               {cover?.photos[0] && (
                 // Local drafts use data URLs.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photoDisplayUrl(cover.photos[0], true)} fetchPriority="high" onLoad={() => setCoverSettled(true)} onError={() => setCoverSettled(true)} alt="" style={photoFraming(cover.photos[0])} className="size-full object-contain p-1" />
+                <img key={cover.photos[0].src} src={photoDisplayUrl(cover.photos[0], true)} loading="eager" fetchPriority="high" onLoad={() => setCoverSettled(true)} onError={() => setCoverSettled(true)} alt="" style={photoFraming(cover.photos[0])} className="size-full object-contain p-1" />
               )}
               <PocketCaption photo={cover?.photos[0]} />
             </span>
@@ -892,7 +901,9 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
       ) : (
         <>
           <div className="mx-auto w-full lg:px-18">
-            <div className={`relative mx-auto w-full ${isSpread ? "max-w-[min(82rem,max(46rem,123svh))]" : "max-w-2xl"}`}>
+            <div className={`relative mx-auto w-full ${admin
+              ? (isSpread ? "max-w-[min(82rem,max(46rem,123svh))]" : "max-w-2xl")
+              : (isSpread ? "max-w-[clamp(24rem,calc(150svh-16.5rem),82rem)]" : "max-w-[clamp(14rem,calc(75svh-9rem),42rem)]")}`}>
               <div className="relative w-full rounded-sm border border-dusk-700 bg-dusk-500 p-2 shadow-xl [perspective:1600px] sm:p-3">
                 <div
                   className={`relative grid [perspective:1600px] ${isSpread ? "grid-cols-2" : "grid-cols-1"} ${editing ? "" : "touch-pan-y select-none cursor-grab active:cursor-grabbing"}`}
