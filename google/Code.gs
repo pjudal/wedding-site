@@ -54,12 +54,12 @@ function doPost(e) {
 }
 
 function columns_(sheet) {
-  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  // Match headers loosely (case, extra or non-breaking spaces) so a small edit in the Sheet doesn't take RSVPs down.
+  const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(norm);
   const cols = {};
   Object.keys(FIELD_TO_HEADER).forEach(function (field) {
-    const i = field === 'nickname'
-      ? headers.findIndex((header) => header.trim().toLowerCase() === 'nickname')
-      : headers.indexOf(FIELD_TO_HEADER[field]);
+    const i = headers.indexOf(norm(FIELD_TO_HEADER[field]));
     if (i === -1 && (field === 'nickname' || field === 'extraAnswers')) return;
     if (i === -1) throw new Error('Missing column: ' + FIELD_TO_HEADER[field]);
     cols[field] = i;
