@@ -339,7 +339,21 @@ If two guests could match, the guest is asked to type their full name. When a ma
 - **PJ:** owns the GitHub repo, the Vercel account (domain, environment variables, rollback, preview access), and the Google Sheet.
 - **Jedah:** collaborator on GitHub and editor on the Sheet. She decides wording and content.
 
-## 8. Known open items (as of 2026-11-19)
+## 8. Known open items (updated 2026-12-03)
+
+**For Jedah (added by PJ's agent 2026-12-03):**
+
+- [ ] Set up the Sheet deploy on this computer once (section 5, "Update the Sheet script"): `GOOGLE_SCRIPT_URL` and
+      `GOOGLE_SCRIPT_SECRET` in `.env.local`, `npx -y @google/clasp@2.4.2 login` with her Google account, and
+      "Google Apps Script API" On at https://script.google.com/home/usersettings. Then try `npm run sheet:deploy` with
+      no code changes and check a live lookup still works. The deployment runs as PJ; if Google refuses her deploy, use
+      the manual fallback in that section and tell PJ.
+- [ ] Fix the lint error from the album change (44dd51d) in `src/app/[section]/page.tsx`: "Avoid constructing JSX
+      within try/catch" (`react-hooks/error-boundaries`). Load the album inside the `try`, build the JSX after it, so
+      `npm run lint` passes again. The live site is fine; this only blocks the routine's checks.
+
+**General:**
+
 
 - [ ] The `TODO`s in `src/content.ts` (see section 1)
 - [ ] Final guest list in the Sheet
