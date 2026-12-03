@@ -28,6 +28,12 @@ const firstPages: AlbumPage[] = [{ id: "start-cover", layout: "cover", photos: [
 // Vertical bounds of the six rings in the supplied 245 × 1350 artwork.
 const binderRings = [[3, 63], [201, 60], [396, 59], [899, 64], [1088, 64], [1273, 66]] as const;
 
+// A portrait back turn reverses the forward turn around the same spine.
+function pageTurnAngle(isSpread: boolean, delta: number, progress: number) {
+  if (isSpread) return -delta * progress * 180;
+  return (delta < 0 ? progress - 1 : -progress) * 92;
+}
+
 const spreadQuery = "(min-width: 768px) and (orientation: landscape)";
 
 function subscribeToSpread(change: () => void) {
@@ -546,6 +552,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   const importInput = useRef<HTMLInputElement>(null);
   const isSpread = useSyncExternalStore(subscribeToSpread, () => window.matchMedia(spreadQuery).matches, () => false);
   const page = pages[Math.min(index, pages.length - 1)];
+  const portraitBackTurn = !isSpread && flip?.delta === -1;
   const cover = pages[0].layout === "cover" ? pages[0] : undefined;
   const firstInside = cover ? 1 : 0;
   const activeIndex = Math.max(firstInside, index);
@@ -596,7 +603,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     const next = first + delta * (isSpread ? 2 : 1);
     if (busy || pageDrag.current || next < firstInside || next >= pages.length) return;
     if (reducedMotion) setIndex(next);
-    else setFlip({ from: first, to: next, delta, angle: -delta * (isSpread ? 180 : 92), phase: "finish" });
+    else setFlip({ from: first, to: next, delta, angle: pageTurnAngle(isSpread, delta, 1), phase: "finish" });
   }
 
   function startPageDrag(event: PointerEvent<HTMLDivElement>) {
@@ -622,8 +629,8 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     if (to < firstInside || to >= pages.length || (!flip && distance * delta >= 0)) return;
     const progress = Math.min(0.98, Math.max(0.0001, -distance * delta / drag.width));
     if (!reducedMotion) {
-      const angle = Math.acos(1 - progress * (isSpread ? 2 : 1)) * 180 / Math.PI;
-      setFlip({ from: first, to, delta, angle: -delta * angle, phase: "drag" });
+      const turnProgress = Math.acos(1 - progress * (isSpread ? 2 : 1)) / (isSpread ? Math.PI : Math.PI / 2);
+      setFlip({ from: first, to, delta, angle: pageTurnAngle(isSpread, delta, turnProgress), phase: "drag" });
     }
   }
 
@@ -636,7 +643,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     const complete = !cancelled && -distance * delta >= drag.width * 0.22 &&
       Math.abs(distance) > Math.abs(event.clientY - drag.y);
     if (flip?.phase === "drag") {
-      setFlip({ ...flip, angle: complete ? -delta * (isSpread ? 180 : 92) : 0, phase: complete ? "finish" : "return" });
+      setFlip({ ...flip, angle: pageTurnAngle(isSpread, delta, complete ? 1 : 0), phase: complete ? "finish" : "return" });
     } else if (complete) {
       turn(delta);
     }
@@ -918,7 +925,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                       {renderPaper(flip?.delta === 1 ? flip.from : (flip?.to ?? first), true)}
                       {renderPaper(flip?.delta === -1 ? flip.from + 1 : (flip?.to ?? first) + 1, false)}
                     </>
-                  ) : renderPaper(flip?.to ?? first, false)}
+                  ) : renderPaper(portraitBackTurn ? first : (flip?.to ?? first), false)}
                   <div aria-hidden="true" className={`album-binding ${isSpread ? "album-binding-center" : ""}`}>
                     {binderRings.map(([top, height]) => (
                       <svg key={top} viewBox={`0 ${top} 245 ${height}`} className="album-ring" style={{ top: `${(top + height / 2) / 13.5}%` }}>
@@ -929,8 +936,8 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                   {flip && (
                     <motion.div
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-0 z-20 [transform-style:preserve-3d] ${isSpread ? "w-1/2" : "w-full"} ${isSpread && flip.delta === 1 ? "right-0 origin-left" : isSpread ? "left-0 origin-right" : flip.delta === 1 ? "left-0 origin-left" : "left-0 origin-right"}`}
-                      initial={{ rotateY: 0 }}
+                      className={`pointer-events-none absolute inset-y-0 z-20 [transform-style:preserve-3d] ${isSpread ? "w-1/2" : "w-full"} ${isSpread && flip.delta === 1 ? "right-0 origin-left" : isSpread ? "left-0 origin-right" : "left-0 origin-left"}`}
+                      initial={{ rotateY: pageTurnAngle(isSpread, flip.delta, 0) }}
                       animate={{ rotateY: flip.angle }}
                       transition={{ duration: flip.phase === "drag" ? 0 : flip.phase === "return" ? 0.25 : 0.48, ease: [0.4, 0, 0.2, 1] }}
                       onAnimationComplete={() => {
@@ -940,7 +947,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                       }}
                     >
                       <div className="absolute inset-0 [backface-visibility:hidden]">
-                        {renderPaper(flip.from + (isSpread && flip.delta === 1 ? 1 : 0), isSpread && flip.delta === -1, false)}
+                        {renderPaper(portraitBackTurn ? flip.to : flip.from + (isSpread && flip.delta === 1 ? 1 : 0), isSpread && flip.delta === -1, false)}
                       </div>
                       {isSpread && <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
                         {renderPaper(flip.to + (flip.delta === -1 ? 1 : 0), flip.delta === 1, false)}
