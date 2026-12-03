@@ -3,7 +3,8 @@
  * Extensions > Apps Script. Setup steps are in README.md ("Connect the Google Sheet").
  *
  * Sheet tab "Guests", row 1 headers (any order, extra columns are fine):
- *   ID | Name | Nickname (optional) | Party | Side | Role | Relationship | Attending | Night Before | Dietary | Message | Updated At
+ *   ID | Name | Attending | Night Before | Dietary | Message, plus optional Nickname and Updated At.
+ *   Any other columns (Side, Role, Room, ...) are ignored. Everyone RSVPs for themselves (no Party grouping).
  * A "Log" tab is created automatically and gets one row per submission (full history).
  *
  * Script property SECRET must match GOOGLE_SCRIPT_SECRET on Vercel.
@@ -13,7 +14,6 @@ const FIELD_TO_HEADER = {
   id: 'ID',
   name: 'Name',
   nickname: 'Nickname',
-  party: 'Party',
   attending: 'Attending',
   nightBefore: 'Night Before',
   dietary: 'Dietary',
@@ -60,7 +60,7 @@ function columns_(sheet) {
   const cols = {};
   Object.keys(FIELD_TO_HEADER).forEach(function (field) {
     const i = headers.indexOf(norm(FIELD_TO_HEADER[field]));
-    if (i === -1 && (field === 'nickname' || field === 'extraAnswers')) return;
+    if (i === -1 && (field === 'nickname' || field === 'updatedAt' || field === 'extraAnswers')) return;
     if (i === -1) throw new Error('Missing column: ' + FIELD_TO_HEADER[field]);
     cols[field] = i;
   });
@@ -116,7 +116,7 @@ function save_(sheet, updates) {
       sheet.getRange(rowNum, cols.nightBefore + 1).setValue(safe_(u.nightBefore));
       sheet.getRange(rowNum, cols.dietary + 1).setValue(safe_(u.dietary));
       sheet.getRange(rowNum, cols.message + 1).setValue(safe_(u.message));
-      sheet.getRange(rowNum, cols.updatedAt + 1).setValue(now);
+      if (cols.updatedAt !== undefined) sheet.getRange(rowNum, cols.updatedAt + 1).setValue(now);
       if (cols.extraAnswers !== undefined && typeof u.extraAnswers === 'string') {
         sheet.getRange(rowNum, cols.extraAnswers + 1).setValue(u.extraAnswers);
       }

@@ -21,7 +21,7 @@ const guests = lines.filter(Boolean).map((line) => {
   return {
     id,
     name: col(row, "name"),
-    party: col(row, "party") || id,
+    party: id,
     attending: prev.attending ?? "",
     nightBefore: prev.nightBefore ?? "",
     dietary: prev.dietary ?? "",

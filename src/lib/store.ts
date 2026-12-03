@@ -8,7 +8,7 @@ export type Guest = {
   id: string;
   name: string;
   nickname?: string;
-  party: string; // guests sharing a party RSVP together; blank in the sheet = their own party
+  party: string; // always the guest's own id: everyone RSVPs for themselves (Party column dropped 2026-12-03)
   attending: YesNo;
   nightBefore: YesNo;
   dietary: string;
@@ -39,7 +39,7 @@ function clean(raw: Partial<Guest>): Guest {
     id,
     name: String(raw.name ?? "").trim(),
     nickname: String(raw.nickname ?? "").trim(),
-    party: String(raw.party ?? "").trim() || id,
+    party: id,
     attending: yn(raw.attending),
     nightBefore: yn(raw.nightBefore),
     dietary: String(raw.dietary ?? ""),

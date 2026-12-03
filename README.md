@@ -30,7 +30,7 @@ Without Google settings, RSVPs are saved to `data/guests.local.json`, so you can
 `data/` is git-ignored, because it holds guests' names and answers. `data/guest-list.csv` is the working list:
 
 - `ID` must be unique and never reused (G01, G02, ...). Rows added straight into the Google Sheet get an ID automatically.
-- `Party` groups people who RSVP together (e.g. a couple both get `P01`). Blank = RSVP alone.
+- Everyone RSVPs for themselves. There is no `Party` grouping (dropped 2026-12-03); a `Party` column in the Sheet is ignored.
 - Name lookup needs the full name, or first + last. A surname alone matches no one, on purpose.
 
 ## Connect the Google Sheet (needs your Google login)

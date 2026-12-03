@@ -139,9 +139,11 @@ GitHub main branch
    `data/` and `.env*` are git-ignored on purpose. Don't weaken `.gitignore`. Before every commit, run `git status` and read the list.
 2. **Don't make the repo private.** On Vercel's free plan, collaborators' commits to a private repo don't deploy, so Jedah's edits would stop going live.
 3. **Every push to `main` goes live in about a minute.** If the build fails, Vercel keeps the previous version up. A build that passes but says something wrong does go live; **only PJ can roll back** (Vercel > Deployments > Instant Rollback).
-4. **Keep the Google Sheet structure as it is.** The tab must be named `Guests`, and these headers must exist with these exact names:
-   `ID | Name | Party | Side | Role | Relationship | Attending | Night Before | Dietary | Message | Updated At`.
-   The script finds columns by header name, so column order doesn't matter. Never edit or reuse an `ID`.
+4. **Keep the Google Sheet structure as it is.** The tab must be named `Guests`, and these headers must exist:
+   `ID | Name | Attending | Night Before | Dietary | Message` (`Nickname`, `Updated At` and `Additional RSVP Answers` are optional).
+   The script finds columns by header name (case and extra spaces don't matter), so column order doesn't matter and extra
+   columns (Side, Role, Room, ...) are fine. **Deleting or renaming a required header breaks every RSVP lookup** until it's back.
+   Never edit or reuse an `ID`. There is no `Party` grouping any more (dropped 2026-12-03): everyone RSVPs for themselves.
 5. **Don't loosen the privacy of the RSVP lookup.** Don't add autocomplete, guest-list endpoints, or "did you mean" suggestions that reveal other guests' names. A surname alone matching nobody is intentional.
 6. **Keep `robots: noindex`** in `layout.tsx`. It's a private event.
 7. **No trackers or analytics** that collect guest data unless Jedah and PJ both agree.
@@ -160,7 +162,7 @@ npm run seed        # no guest list locally -> uses data/guest-list.example.csv 
 npm run dev         # http://localhost:3000
 ```
 
-Locally, RSVPs go to `data/guests.local.json` (git-ignored). Test with the example names, for example "Juan Dela Cruz", who shares a party with Maria.
+Locally, RSVPs go to `data/guests.local.json` (git-ignored). Test with the example names, for example "Juan Dela Cruz".
 `npm run seed -- --reset` clears local test answers.
 
 **Testing against the real Sheet locally** (rarely needed): create `.env.local` from `.env.example`.
@@ -197,7 +199,7 @@ Edit `src/content.ts` only.
 ### Manage guests (no code, no deploy)
 In the Google Sheet `Guests` tab:
 - **Add:** type the name in a new row. The `ID` fills in automatically the first time anyone searches the site.
-- **People who RSVP together:** give them the same `Party` value (`P01`, `P02`, ...). Blank means they RSVP alone.
+- Everyone RSVPs for themselves (no grouping).
 - **Remove:** delete the row. Their past answers stay in the `Log` tab.
 - Changes take effect on the site immediately.
 
@@ -318,7 +320,7 @@ If two guests could match, the guest is asked to type their full name. When a ma
 ## 8. Known open items (as of 2026-11-19)
 
 - [ ] The `TODO`s in `src/content.ts` (see section 1)
-- [ ] Final guest list and `Party` groupings in the Sheet
+- [ ] Final guest list in the Sheet
 - [ ] The Sheet's `Log` tab has test rows from setup that can be deleted
 - [ ] Before launch: a full RSVP test on a phone against the live site, then clear the test answers in the Sheet
 - [ ] Optional: custom domain (PJ, through Vercel)
