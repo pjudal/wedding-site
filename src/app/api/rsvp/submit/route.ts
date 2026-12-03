@@ -1,5 +1,5 @@
 import { readQuestions } from "@/lib/rsvp-question-store";
-import { cleanAnswers } from "@/lib/rsvp-questions";
+import { answerColumn, cleanAnswers, isDisplayField } from "@/lib/rsvp-questions";
 import { site } from "@/content";
 import { listGuests, saveResponses, type ResponseUpdate } from "@/lib/store";
 
@@ -37,11 +37,11 @@ export async function POST(request: Request) {
       return Response.json({ error: "invalid" }, { status: 400 });
     }
     const questions = await readQuestions();
-    if (questions.length && updates.some((update) => update.attending === "yes")) {
-      const answers = cleanAnswers(questions, body?.answers);
+    if (questions.some((question) => !isDisplayField(question.type))) {
+      const answers = updates.some((update) => update.attending === "yes") ? cleanAnswers(questions, body?.answers) : {};
       if (!answers) return Response.json({ error: "questions" }, { status: 400 });
-      const saved = JSON.stringify(questions.filter((question) => answers[question.id]?.length)
-        .map((question) => ({ id: question.id, question: question.label, answers: answers[question.id] })));
+      const saved = JSON.stringify(questions.filter((question) => !isDisplayField(question.type))
+        .map((question) => ({ id: question.id, question: question.label, column: answerColumn(question), answers: answers[question.id] ?? [] })));
       if (saved.length > 48_000) return Response.json({ error: "questions" }, { status: 400 });
       for (const update of updates) update.extraAnswers = saved;
     }

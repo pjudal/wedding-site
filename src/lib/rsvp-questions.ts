@@ -3,6 +3,7 @@ export const questionTypes = ["short text", "paragraph", "single choice", "check
 export type Question = {
   id: string;
   label: string;
+  sheetColumn?: string;
   type: typeof questionTypes[number];
   required: boolean;
   startsPage?: boolean;
@@ -49,9 +50,21 @@ export function isRsvpImageSource(value: string) {
   }
 }
 
-export function validateQuestions(value: unknown): value is Question[] {
+export const normalizeSheetColumn = (value: string) => value.replace(/\s+/g, " ").trim().toLowerCase();
+
+const reservedColumns = new Set([
+  "id", "name", "nickname", "party", "side", "role", "room", "relationship", "attending",
+  "night before", "dietary", "message", "updated at", "timestamp", "additional rsvp answers",
+]);
+
+export function answerColumn(question: Question) {
+  return question.sheetColumn?.trim() || question.label.trim();
+}
+
+export function validateQuestions(value: unknown, checkColumns = true): value is Question[] {
   if (!Array.isArray(value) || value.length > 20) return false;
   const seen = new Map<string, Question>();
+  const columns = new Set(reservedColumns);
   return value.every((question: Question) => {
     if (!question || typeof question.id !== "string" || !/^[a-f0-9-]{36}$/.test(question.id) || seen.has(question.id) ||
       typeof question.label !== "string" || !question.label.trim() || question.label.length > 160 ||
@@ -59,6 +72,13 @@ export function validateQuestions(value: unknown): value is Question[] {
       !Array.isArray(question.options) || question.options.length > 15 ||
       !question.options.every((option) => typeof option === "string" && !!option.trim() && option.length <= 80) ||
       new Set(question.options).size !== question.options.length) return false;
+    if (question.sheetColumn !== undefined && (typeof question.sheetColumn !== "string" || question.sheetColumn.length > 160)) return false;
+    if (checkColumns && !isDisplayField(question.type)) {
+      const column = answerColumn(question);
+      const normalized = normalizeSheetColumn(column);
+      if (columns.has(normalized) || /^[=+\-@]/.test(column)) return false;
+      columns.add(normalized);
+    }
     if (question.startsPage !== undefined && typeof question.startsPage !== "boolean") return false;
     if (isDisplayField(question.type)) {
       if (question.required || typeof question.content !== "string" || !question.content.trim() || question.content.length > 2000) return false;

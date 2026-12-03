@@ -7,7 +7,7 @@ export async function readQuestions(): Promise<Question[]> {
   const object = await readAlbumObject(key);
   if (!object) return [];
   const questions: unknown = await object.json();
-  if (!validateQuestions(questions)) throw new Error("Invalid stored RSVP questions");
+  if (!validateQuestions(questions, false)) throw new Error("Invalid stored RSVP questions");
   return questions;
 }
 

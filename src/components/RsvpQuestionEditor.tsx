@@ -31,7 +31,7 @@ export function RsvpQuestionEditor() {
     const controller = new AbortController();
     fetch("/api/rsvp/questions", { signal: controller.signal }).then(async (response) => {
       const data: unknown = await response.json();
-      if (!response.ok || !validateQuestions(data)) throw new Error();
+      if (!response.ok || !validateQuestions(data, false)) throw new Error();
       setQuestions(data);
       setLoaded(true);
     }).catch(() => {
@@ -87,7 +87,7 @@ export function RsvpQuestionEditor() {
 
   async function publish() {
     if (!validateQuestions(questions)) {
-      setStatus("Check field labels, content, answer options, and reveal rules.");
+      setStatus("Check field labels, content, answer options, and reveal rules. Use a unique Google Sheets column name for each question.");
       return;
     }
     setBusy(true);
@@ -171,6 +171,12 @@ export function RsvpQuestionEditor() {
             <label className="grid gap-1">{display ? "Heading or image description" : "Question text"}
               <input className={input} maxLength={160} value={question.label} onChange={(event) => update(question.id, { label: event.target.value })} />
             </label>
+            {!display && <label className="grid gap-1">Google Sheets column
+              <input className={input} maxLength={160} value={question.sheetColumn ?? ""}
+                placeholder={question.label || "e.g. Travel Plan"}
+                onChange={(event) => update(question.id, { sheetColumn: event.target.value })} />
+              <span className="text-sm text-dusk-700">Leave blank to use the question text as the column name.</span>
+            </label>}
             {choice && <label className="grid gap-1">Answer options, one per line
               <textarea className={input} rows={3} value={question.options.join("\n")} placeholder={"Yes\nNo"}
                 onChange={(event) => update(question.id, { options: event.target.value.split("\n") })} />

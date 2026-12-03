@@ -4,7 +4,7 @@
  *
  * Sheet tab "Guests", row 1 headers (any order, extra columns are fine):
  *   ID | Name | Attending | Night Before | Dietary | Message, plus optional Nickname and Updated At.
- *   Any other columns (Side, Role, Room, ...) are ignored. Everyone RSVPs for themselves (no Party grouping).
+ *   Custom answers use their configured column headers. Everyone RSVPs for themselves (no Party grouping).
  * A "Log" tab is created automatically and gets one row per submission (full history).
  *
  * Script property SECRET must match GOOGLE_SCRIPT_SECRET on Vercel.
@@ -94,7 +94,30 @@ function readGuests_(sheet) {
 // Stops guest-typed text like "=HYPERLINK(...)" from becoming a formula.
 function safe_(v) {
   const s = String(v == null ? '' : v);
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+  return /^\s*[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function writeAnswerCells_(sheet, row, entries) {
+  const norm = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(norm);
+  const reserved = new Set(Object.values(FIELD_TO_HEADER).map(norm).concat(
+    ['timestamp', 'party', 'side', 'role', 'room', 'relationship']
+  ));
+  for (const entry of entries) {
+    if (!entry || typeof entry.column !== 'string' || !Array.isArray(entry.answers)) continue;
+    const name = entry.column.trim();
+    const key = norm(name);
+    if (!key || /^[=+\-@]/.test(name) || reserved.has(key)) continue;
+    reserved.add(key);
+    let column = headers.indexOf(key) + 1;
+    if (!column) {
+      const last = sheet.getLastColumn();
+      if (last === sheet.getMaxColumns()) sheet.insertColumnAfter(last);
+      column = last + 1;
+      sheet.getRange(1, column).setValue(name);
+    }
+    sheet.getRange(row, column).setValue(safe_(entry.answers.join(', ')));
+  }
 }
 
 function save_(sheet, updates) {
@@ -117,11 +140,14 @@ function save_(sheet, updates) {
       sheet.getRange(rowNum, cols.dietary + 1).setValue(safe_(u.dietary));
       sheet.getRange(rowNum, cols.message + 1).setValue(safe_(u.message));
       if (cols.updatedAt !== undefined) sheet.getRange(rowNum, cols.updatedAt + 1).setValue(now);
+      const entries = typeof u.extraAnswers === 'string' ? JSON.parse(u.extraAnswers) : [];
+      writeAnswerCells_(sheet, rowNum, entries);
       if (cols.extraAnswers !== undefined && typeof u.extraAnswers === 'string') {
         sheet.getRange(rowNum, cols.extraAnswers + 1).setValue(u.extraAnswers);
       }
       logSheet.appendRow([now, safe_(u.id), safe_(values[r][cols.name]), safe_(u.attending),
         safe_(u.nightBefore), safe_(u.dietary), safe_(u.message)]);
+      writeAnswerCells_(logSheet, logSheet.getLastRow(), entries);
       break;
     }
   });
