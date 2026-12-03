@@ -122,7 +122,8 @@ GitHub main branch
 | `src/lib/store.ts` | Reads and writes RSVPs: Google Sheet in production, local JSON file in dev |
 | `src/app/calendar.ics/route.ts` | "Add to calendar" file (all-day event) |
 | `src/assets/hero.jpg` | Hero background photo |
-| `google/Code.gs` | Copy of the Apps Script inside the Google Sheet (the Sheet holds the real one) |
+| `google/Code.gs`, `google/appsscript.json` | The Sheet's Apps Script. Edit here, then `npm run sheet:deploy` (section 5, "Update the Sheet script") |
+| `.clasp.json`, `scripts/deploy-sheet-script.mjs` | Links the repo to the Sheet's script (Script ID) and deploys it |
 | `scripts/seed-local.mjs` | Builds local test data (`npm run seed`) |
 | `src/app/share`, `src/components/ShareUploader.tsx` | Guest photo upload page (the QR code on the tables opens this) |
 | `src/app/live`, `src/components/Slideshow.tsx` | Projector slideshow, auto-refreshing |
@@ -287,6 +288,28 @@ No key to type and no "save online" button.
 - **Publish album** is separate: guests only see what was last published.
 - Code: merge logic in `src/lib/albumSync.ts`, sync loop in `src/components/PhotoAlbum.tsx`, storage in `src/lib/photos.ts`.
 
+### Update the Sheet script (Apps Script)
+
+The live RSVP lookup runs the script **deployed** in the Google Sheet, not the copy in this repo. Pushing to GitHub
+does NOT update it. After changing `google/Code.gs`:
+
+```bash
+npm run sheet:deploy -- "what changed"
+```
+
+It pushes `google/` to the Sheet's script (Script ID in `.clasp.json`) and updates the **existing** web app deployment,
+so the URL stays the same and no Vercel redeploy is needed. Check right after with a lookup on the live site.
+
+- Needs `GOOGLE_SCRIPT_URL` in `.env.local`: the deployment ID is read from that URL. It is deliberately **not** in the
+  repo (the repo is public and that ID is the script's address).
+- Needs clasp signed in to a Google account that can edit the Sheet: `npx -y @google/clasp@2.4.2 login` (browser sign-in,
+  once per computer). The first time, also turn on "Google Apps Script API" at https://script.google.com/home/usersettings.
+- `clasp push` overwrites the code in the Apps Script editor. Make code changes in the repo, never only in the editor.
+  If someone did edit it there, `npx -y @google/clasp@2.4.2 pull` first (it writes into `google/`) and review the diff.
+- Never use "New deployment": that makes a new URL and the site keeps calling the old one.
+- Manual fallback (no clasp): Extensions > Apps Script, paste `google/Code.gs`, save, then **Deploy > Manage deployments >
+  edit (pencil) > Version: New version > Deploy**.
+
 ### Change colors or fonts
 Colors are tokens in `globals.css` (`@theme`). Change a value there and it updates everywhere.
 Fonts are set in `layout.tsx` through `next/font/google`.
@@ -295,9 +318,8 @@ Keep text readable: dark text (`dusk-900`/`dusk-950`) on light backgrounds, `cre
 ### Add a question to the RSVP form (needs care: four places, in this order)
 Example: a "song request" field.
 1. **Sheet:** add the column header, for example `Song`.
-2. **Apps Script** (in the Sheet): add `song: 'Song'` to `FIELD_TO_HEADER`, add a `setValue` line for it in `save_`, then **Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy**. The URL stays the same.
-   If you skip the new version, the live site keeps running the old script.
-   Mirror the change in `google/Code.gs` so the repo copy stays in sync.
+2. **Apps Script** (in the Sheet): add `song: 'Song'` to `FIELD_TO_HEADER`, add a `setValue` line for it in `save_`, in `google/Code.gs`, then `npm run sheet:deploy` (see "Update the Sheet script").
+   If you skip the deploy, the live site keeps running the old script.
 3. **Site:** add the field to the `Guest` and `ResponseUpdate` types in `src/lib/store.ts` (and `clean()`), validate and trim it in `src/app/api/rsvp/submit/route.ts` (cap the length), return it from `lookup/route.ts`, and add the input in `Rsvp.tsx`.
 4. Test locally (`npm run seed -- --reset`, then submit), then push.
 
