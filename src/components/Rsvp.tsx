@@ -186,7 +186,7 @@ export function Rsvp() {
                 <label htmlFor="rsvp-name" className="block font-serif text-2xl md:text-3xl">
                   Find your invitation
                 </label>
-                <p className="mt-2 text-sm text-dusk-700">Enter your full name or nickname to find your invitation.</p>
+                <p className="mt-2 text-sm text-dusk-700">Enter your full name or for a little fun, try your nickname (the one we call you!) to find your invitation.</p>
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row">
                   <input
                     id="rsvp-name"
