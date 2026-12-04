@@ -253,3 +253,19 @@ body:has(dialog[open]) {
   overflow: hidden;
   transform: translateY(-50%);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-head {
+    transform-origin: 94px 86px;
+    animation: welcome-head-bob 1.7s ease-in-out infinite;
+  }
+
+  .welcome-head-surfing {
+    animation-delay: -0.65s;
+  }
+}
+
+@keyframes welcome-head-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-2px) rotate(4deg); }
+}

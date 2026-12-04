@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import beach from "@/assets/welcome-beach.webp";
-import jedah from "@/assets/welcome-jedah.webp";
-import pj from "@/assets/welcome-pj.webp";
+import { WelcomeSurfer } from "./WelcomeSurfer";
 
 const start = 20;
 const shore = 78;
@@ -130,7 +129,7 @@ export function Welcome() {
         </svg>
 
         <div className="pointer-events-none absolute bottom-[13%] left-[85%] w-[18vw] max-w-36 -translate-x-1/2 select-none sm:bottom-[12%]">
-          <Image src={pj} alt="PJ waiting by the shore" className="h-auto w-full" sizes="(min-width: 800px) 144px, 18vw" draggable={false} />
+          <WelcomeSurfer />
         </div>
         <div
           role="slider"
@@ -154,7 +153,7 @@ export function Welcome() {
           style={{ left: `${position}%` }}
           className="absolute bottom-[16%] w-[27vw] min-w-24 max-w-56 -translate-x-1/2 touch-none select-none rounded-xl outline-offset-8 focus-visible:outline-2 focus-visible:outline-dusk-950 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
         >
-          <Image src={jedah} alt="" draggable={false} className="pointer-events-none h-auto w-full" sizes="(min-width: 830px) 224px, 27vw" />
+          <WelcomeSurfer surfing />
         </div>
       </div>
     </dialog>
