@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { WelcomeSurfer } from "./WelcomeSurfer";
 
 const start = 20;
-const shore = 58;
 const pjPosition = 75;
+const landingPosition = pjPosition - 3;
 const welcomeKey = "wedding-welcome-completed";
 
 let completedThisVisit = false;
@@ -36,10 +36,10 @@ export function Welcome() {
     };
   }, []);
 
-  function reachShore(next: number) {
+  function moveTowardPj(next: number) {
     if (timer.current) return;
-    setPosition(Math.min(shore, Math.max(start, next)));
-    if (next < shore) return;
+    setPosition(Math.min(landingPosition, Math.max(start, next)));
+    if (next < landingPosition) return;
     setArrived(true);
     completedThisVisit = true;
     try {
@@ -65,7 +65,7 @@ export function Welcome() {
     const active = drag.current;
     const width = course.current?.clientWidth;
     if (!active || active.id !== event.pointerId || !width) return;
-    reachShore(active.startPosition + ((event.clientX - active.startX) / width) * 100);
+    moveTowardPj(active.startPosition + ((event.clientX - active.startX) / width) * 100);
   }
 
   function endDrag(event: PointerEvent<HTMLDivElement>) {
@@ -96,11 +96,18 @@ export function Welcome() {
         </div>
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-white">
-          {[{ left: "16%", top: "26%" }, { left: "46%", top: "36%" }, { left: "75%", top: "24%" }, { left: "13%", top: "15%" }, { left: "32%", top: "43%" }, { left: "59%", top: "23%" }].map(({ left, top }, index) => (
+          {[
+            { left: "16%", top: "26%", size: 1 },
+            { left: "46%", top: "36%", size: 1 },
+            { left: "75%", top: "24%", size: 1 },
+            { left: "13%", top: "15%", size: 1.5 },
+            { left: "32%", top: "43%", size: 1.3 },
+            { left: "59%", top: "23%", size: 1.7 },
+          ].map(({ left, top, size }, index) => (
             <span
               key={left}
               className="welcome-bird absolute block h-4 w-7 drop-shadow-[0_1px_1px_rgba(38,56,74,0.55)]"
-              style={{ left, top, animationDelay: `${index * -0.9}s` }}
+              style={{ left, top, scale: size, animationDelay: `${index * -0.9}s` }}
             >
               <span className="absolute left-0 top-1 h-2 w-4 rotate-[22deg] rounded-t-full border-t-2 border-current" />
               <span className="absolute right-0 top-1 h-2 w-4 -rotate-[22deg] rounded-t-full border-t-2 border-current" />
@@ -142,7 +149,7 @@ export function Welcome() {
           </g>
         </svg>
 
-        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[8%] w-[min(24vw,32dvh,19rem)] -translate-x-1/2 select-none">
+        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[16%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 select-none sm:bottom-[14%]">
           <WelcomeSurfer />
         </div>
         <div
@@ -152,17 +159,20 @@ export function Welcome() {
           aria-describedby="surf-keys"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(((position - start) / (shore - start)) * 100)}
-          aria-valuetext={arrived ? "Reached PJ" : `${Math.round(((position - start) / (shore - start)) * 100)} percent to PJ`}
+          aria-valuenow={Math.round(((position - start) / (landingPosition - start)) * 100)}
+          aria-valuetext={arrived ? "Reached PJ" : `${Math.round(((position - start) / (landingPosition - start)) * 100)} percent to PJ`}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
-          onPointerUp={endDrag}
+          onPointerUp={(event) => {
+            moveDrag(event);
+            endDrag(event);
+          }}
           onPointerCancel={endDrag}
           onLostPointerCapture={endDrag}
           onKeyDown={(event) => {
             if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
             event.preventDefault();
-            reachShore(position + (event.key === "ArrowRight" ? 8 : -8));
+            moveTowardPj(position + (event.key === "ArrowRight" ? 8 : -8));
           }}
           style={{ left: `${position}%` }}
           className="group absolute bottom-[16%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
