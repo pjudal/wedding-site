@@ -7,7 +7,7 @@ import { WelcomeSurfer } from "./WelcomeSurfer";
 const start = 20;
 const pjPosition = 75;
 // Allow room for Jedah’s board and hair, PJ’s head, and the bobbing motion.
-const characterSpacing = 0.76;
+const characterSpacing = 0.65;
 const welcomeKey = "wedding-welcome-completed";
 
 let completedThisVisit = false;

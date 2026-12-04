@@ -22,11 +22,23 @@ export function WelcomeSurfer({ surfing = false }: { surfing?: boolean }) {
           ? "M76 93L60 99L45 88Q37 86 40 95L57 111L73 107M113 94L130 101L148 87Q156 84 156 92L133 114L113 107"
           : "M76 94L62 101L60 128Q63 135 70 129L76 112M113 96L129 91L133 73Q140 68 143 75L141 101L118 112"}
           fill="#d49972" />
+        {!surfing && (
+          <g>
+            <path d="M137 78 134 52M137 78 149 45M137 78 161 57" stroke="#537e67" strokeWidth="2.5" />
+            <path d="M142 65q-13-2-14-10 10-1 14 10Zm3 0q3-12 13-12-1 9-13 12Z" fill="#70937a" />
+            <path d="M127 59q14 7 31 3l-19 21Z" fill="#eed9b6" />
+            <path d="M131 65q12 6 22 2" fill="none" stroke="#fff5e2" strokeWidth="2" />
+            <path d="M137 76q5-4 7 1l-2 6q-5 2-7-2Z" fill="#d49972" />
+            <path d="M134 57c-11-4-8-14-2-11 3-6 11 1 5 8Z" fill="#efa9c0" />
+            <path d="M148 52c-10-6-6-15 0-13 6-4 12 4 5 10Z" fill="#f6f1df" />
+            <path d="M160 61c-9-4-7-13-1-11 4-5 11 2 6 7Z" fill="#dfa0b3" />
+          </g>
+        )}
         <path d={surfing ? "M86 70H99L103 89Q95 94 85 89Z" : "M89 70H100L102 89Q95 94 87 89Z"} fill="#bd805e" />
         {surfing ? (
           <>
-            <path d="M83 84Q94 91 105 84L121 96L112 112L112 125Q121 137 129 154Q98 167 62 154Q71 136 75 124L74 112L66 103L74 93Z" fill="#f7e6a3" />
-            <path d="M94 127Q97 142 103 155M83 129Q82 141 76 151" fill="none" stroke="#d6aa59" strokeWidth="1.5" />
+            <path d="M83 84Q94 91 105 84L121 96L112 112L112 125Q121 137 129 154Q98 167 62 154Q71 136 75 124L74 112L66 103L74 93Z" fill="#efa9c0" />
+            <path d="M94 127Q97 142 103 155M83 129Q82 141 76 151" fill="none" stroke="#bd6587" strokeWidth="1.5" />
           </>
         ) : (
           <path d="M83 85Q95 91 104 85L120 96L113 113L114 131Q95 139 73 130L75 112L66 103L74 93Z" fill="#24242b" />

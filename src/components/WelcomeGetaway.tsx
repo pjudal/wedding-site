@@ -37,6 +37,18 @@ export function WelcomeGetaway({ onFinish }: { onFinish: () => void }) {
         <path d="m3 46 11-10 14-1 9 11Zm27-2 13-22 24-6 17 12 7 16Zm53 5 9-11 13 1 5 10Z" fill="#92938b" />
         <path d="m43 22 24-6 17 12-23-3-16 8Z" fill="#b1aea0" />
       </svg>
+      <svg className="absolute bottom-[12%] left-1/2 w-[49%] -translate-x-1/2" viewBox="0 0 600 90">
+        <text
+          x="300"
+          y="65"
+          textAnchor="middle"
+          textLength="570"
+          lengthAdjust="spacingAndGlyphs"
+          className="fill-[#775437] font-serif text-[68px] font-semibold"
+        >
+          We’re getting married!
+        </text>
+      </svg>
       <div className="welcome-scroll-roll absolute bottom-0 top-[60%]" />
       <svg
         viewBox="0 0 280 150"
@@ -45,7 +57,7 @@ export function WelcomeGetaway({ onFinish }: { onFinish: () => void }) {
         <ellipse cx="140" cy="132" rx="124" ry="9" fill="#26384a" opacity=".22" />
         <path d="M69 99V65Q69 58 77 58H89L96 99M134 99V65Q134 58 142 58H154L164 99" fill="#324958" />
         <path d="M94 73H106L110 85H92Z" fill="#bd805e" />
-        <path d="M82 94V79Q100 67 114 80L123 94Z" fill="#f7e6a3" />
+        <path d="M82 94V79Q100 67 114 80L123 94Z" fill="#efa9c0" />
         <path d="M141 93V79Q155 69 171 81L188 88L185 95Z" fill="#24242b" />
         <path d="M177 84L188 66L197 68L189 86" fill="#a3d0cc" stroke="#f6f1df" strokeWidth="4" strokeLinejoin="round" />
         <path d="M18 110Q20 96 38 91L56 86H174L197 81Q218 82 243 92L261 99Q269 104 269 117L264 125H22Z" fill="#fffdf8" />
