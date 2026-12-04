@@ -22,6 +22,7 @@ export function WelcomeSurfer({ surfing = false }: { surfing?: boolean }) {
           ? "M76 93L60 99L45 88Q37 86 40 95L57 111L73 107M113 94L130 101L148 87Q156 84 156 92L133 114L113 107"
           : "M76 94L62 101L60 128Q63 135 70 129L76 112M113 96L129 91L133 73Q140 68 143 75L141 101L118 112"}
           fill="#d49972" />
+        <path d="M89 70H100L102 89Q95 94 87 89Z" fill="#bd805e" />
         {surfing ? (
           <>
             <path d="M83 84Q94 91 105 84L121 96L112 112L112 125Q121 137 129 154Q98 167 62 154Q71 136 75 124L74 112L66 103L74 93Z" fill="#f7e6a3" />
@@ -33,13 +34,11 @@ export function WelcomeSurfer({ surfing = false }: { surfing?: boolean }) {
       </g>
       <g className={surfing ? "welcome-head welcome-head-surfing" : "welcome-head"} style={{ transformOrigin: "93px 85px" }}>
         {surfing ? (
-          <svg x="61" y="11" width="66" height="88" viewBox="124 11 332 443">
+          <svg x="61" y="16" width="66" height="88" viewBox="124 11 332 443">
             <image href={jedahHead.src} width={jedahHead.width} height={jedahHead.height} />
           </svg>
         ) : (
-          <svg x="66" y="12" width="55" height="77" viewBox="117 2 201 280">
-            <image href={pjHead.src} width={pjHead.width} height={pjHead.height} />
-          </svg>
+          <image href={pjHead.src} x="69" y="14" width="51" height="77" />
         )}
       </g>
     </svg>

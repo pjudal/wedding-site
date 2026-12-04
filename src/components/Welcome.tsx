@@ -90,13 +90,13 @@ export function Welcome() {
         <div className="absolute inset-x-5 top-[8%] text-center sm:top-[9%]">
           <h1 id="welcome-title" tabIndex={-1} className="sr-only">PJ and JM’s wedding welcome</h1>
           <p className="font-serif text-3xl font-semibold leading-tight text-dusk-950 sm:text-5xl" aria-live="polite">
-            {arrived ? "You made it! Welcome to our wedding." : "Bring Jedah home to PJ"}
+            {arrived ? "You made it! Welcome to our wedding." : <>Bring Jedah home to PJ <span aria-hidden="true" className="inline-block text-rose-700">♡</span></>}
           </p>
           <p id="surf-keys" className="sr-only">Use the left and right arrow keys to guide Jedah toward PJ.</p>
         </div>
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-white">
-          {[{ left: "16%", top: "26%" }, { left: "46%", top: "36%" }, { left: "75%", top: "24%" }].map(({ left, top }, index) => (
+          {[{ left: "16%", top: "26%" }, { left: "46%", top: "36%" }, { left: "75%", top: "24%" }, { left: "13%", top: "15%" }, { left: "32%", top: "43%" }, { left: "59%", top: "23%" }].map(({ left, top }, index) => (
             <span
               key={left}
               className="welcome-bird absolute block h-4 w-7 drop-shadow-[0_1px_1px_rgba(38,56,74,0.55)]"
@@ -107,6 +107,12 @@ export function Welcome() {
             </span>
           ))}
         </div>
+
+        <svg aria-hidden="true" viewBox="0 0 150 140" className="pointer-events-none absolute right-[1%] top-[28%] w-[13vw] max-w-48">
+          <path d="M58 127Q59 80 46 43L53 40Q71 82 68 127ZM107 134Q113 91 106 69L113 67Q123 99 115 134Z" fill="#a47b53" />
+          <path d="M49 44Q24 33 7 51Q14 22 47 36Q25 15 23 9Q47 11 51 33Q58 9 84 13Q65 24 56 37Q85 28 94 52Q74 41 55 45Q73 52 71 75Q57 51 49 44Z" fill="#537e67" />
+          <path d="M109 72Q89 63 80 77Q85 54 106 65Q94 47 94 41Q110 46 112 64Q119 45 139 49Q125 58 117 67Q139 60 148 76Q130 70 115 73Q127 80 125 93Q116 80 109 72Z" fill="#70937a" />
+        </svg>
 
         <svg
           aria-hidden="true"
