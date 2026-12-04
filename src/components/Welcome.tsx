@@ -3,7 +3,10 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import beach from "@/assets/welcome-beach.webp";
-import { WelcomeSurfer } from "./WelcomeSurfer";
+import jedah from "@/assets/welcome-jedah.webp";
+import pj from "@/assets/welcome-pj.webp";
+import pjHead from "@/assets/welcome-pj-cutout.png";
+import jedahHead from "@/assets/welcome-jedah-cutout.png";
 
 const start = 20;
 const shore = 78;
@@ -129,7 +132,10 @@ export function Welcome() {
         </svg>
 
         <div className="pointer-events-none absolute bottom-[13%] left-[85%] w-[18vw] max-w-36 -translate-x-1/2 select-none sm:bottom-[12%]">
-          <WelcomeSurfer />
+          <Image src={pj} alt="PJ waiting by the shore" className="h-auto w-full [clip-path:polygon(0_0,32%_0,28%_16%,48%_22%,60%_24%,68%_25%,75%_22%,100%_22%,100%_100%,0_100%)]" sizes="(min-width: 800px) 144px, 18vw" draggable={false} />
+          <div aria-hidden="true" className="welcome-head absolute -top-[12%] left-[28%] h-[38%] w-[78%] overflow-hidden">
+            <Image src={pjHead} alt="" draggable={false} className="absolute -left-[26%] top-0 h-auto w-[145%] max-w-none" sizes="220px" />
+          </div>
         </div>
         <div
           role="slider"
@@ -153,7 +159,10 @@ export function Welcome() {
           style={{ left: `${position}%` }}
           className="absolute bottom-[16%] w-[27vw] min-w-24 max-w-56 -translate-x-1/2 touch-none select-none rounded-xl outline-offset-8 focus-visible:outline-2 focus-visible:outline-dusk-950 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
         >
-          <WelcomeSurfer surfing />
+          <Image src={jedah} alt="" draggable={false} className="pointer-events-none h-auto w-full [clip-path:polygon(0_42%,32%_27%,36%_24%,41%_24%,49%_24%,100%_31%,100%_100%,0_100%)]" sizes="(min-width: 830px) 224px, 27vw" />
+          <div aria-hidden="true" className="welcome-head welcome-head-surfing pointer-events-none absolute -top-[11%] left-[22%] w-[35%]">
+            <Image src={jedahHead} alt="" draggable={false} className="h-auto w-full" sizes="80px" />
+          </div>
         </div>
       </div>
     </dialog>
