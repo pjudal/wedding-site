@@ -256,16 +256,17 @@ body:has(dialog[open]) {
 
 @media (prefers-reduced-motion: no-preference) {
   .welcome-head {
-    transform-origin: 94px 86px;
+    transform-origin: 56% 46%;
     animation: welcome-head-bob 1.7s ease-in-out infinite;
   }
 
   .welcome-head-surfing {
+    transform-origin: 53% 64%;
     animation-delay: -0.65s;
   }
 }
 
 @keyframes welcome-head-bob {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-2px) rotate(4deg); }
+  50% { transform: translateY(-1px) rotate(4deg); }
 }
