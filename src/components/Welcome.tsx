@@ -1,12 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import beach from "@/assets/welcome-beach.webp";
-import jedah from "@/assets/welcome-jedah.webp";
-import pj from "@/assets/welcome-pj.webp";
-import pjHead from "@/assets/welcome-pj-cutout.png";
-import jedahHead from "@/assets/welcome-jedah-cutout.png";
+import { WelcomeSurfer } from "./WelcomeSurfer";
 
 const start = 20;
 const shore = 78;
@@ -61,7 +56,7 @@ export function Welcome() {
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (arrived || !event.isPrimary || event.button !== 0) return;
     drag.current = { id: event.pointerId, startX: event.clientX, startPosition: position };
-    event.currentTarget.focus({ preventScroll: true });
+    event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -84,13 +79,17 @@ export function Welcome() {
       className="w-full max-w-none bg-transparent p-0 text-dusk-950 backdrop:bg-cream open:fixed open:inset-0 open:m-0 open:grid open:h-dvh open:max-h-none open:place-items-center"
     >
       <div ref={course} className="relative isolate h-full w-full overflow-hidden bg-dusk-100">
-        <Image src={beach} alt="" fill loading="eager" sizes="100vw" className="pointer-events-none select-none object-cover object-center" />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-cream/75 via-transparent to-transparent" />
+        <div aria-hidden="true" className="welcome-coast pointer-events-none absolute inset-0">
+          <span className="welcome-cloud left-[12%] top-[30%]" />
+          <span className="welcome-cloud right-[13%] top-[25%] scale-75" />
+          <span className="welcome-water absolute inset-x-0 bottom-0 top-[47%]" />
+          <span className="welcome-shore absolute inset-x-0 bottom-0 h-[47%]" />
+        </div>
 
         <div className="absolute inset-x-5 top-[8%] text-center sm:top-[9%]">
           <h1 id="welcome-title" tabIndex={-1} className="sr-only">PJ and JM’s wedding welcome</h1>
           <p className="font-serif text-3xl font-semibold leading-tight text-dusk-950 sm:text-5xl" aria-live="polite">
-            {arrived ? "You made it! Welcome to our wedding." : "Drag Jedah on her surfboard to PJ."}
+            {arrived ? "You made it! Welcome to our wedding." : "Bring Jedah home to PJ"}
           </p>
           <p id="surf-keys" className="sr-only">Use the left and right arrow keys to guide Jedah toward PJ.</p>
         </div>
@@ -110,8 +109,8 @@ export function Welcome() {
 
         <svg
           aria-hidden="true"
-          viewBox="0 0 242 75"
-          className="welcome-sand-note pointer-events-none absolute bottom-[4%] right-[9%] w-40 sm:bottom-[3%] sm:right-[12%] sm:w-60"
+          viewBox="0 0 181 79"
+          className="welcome-sand-note pointer-events-none absolute bottom-[4%] right-[9%] w-40 sm:bottom-[3%] sm:right-[10%] sm:w-52"
           fill="none"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -119,23 +118,25 @@ export function Welcome() {
           <defs>
             <path
               id="welcome-sand-initials"
-              d="M17 60 Q19 49 20 38 L23 15 M22 18 C31 10 51 11 50 24 Q48 36 21 36
-                 M59 14 Q70 12 86 15 M78 14 L75 43 Q74 54 67 58 Q58 64 51 55 L49 49
-                 M117 55 C108 47 96 39 96 29 C96 19 108 17 117 28 C123 17 138 16 139 28 C141 38 129 48 117 55 Z
-                 M149 16 Q160 13 178 15 M168 15 L166 42 Q165 56 157 59 Q146 64 142 53
-                 M183 61 L191 16 Q193 15 195 22 L205 45 L225 15 L226 36 L231 58"
+              d="M17 55 Q21 42 25 29 L32 12 M31 14 C44 8 59 13 57 23 C55 32 41 35 24 33
+                 M90 62 C79 54 68 43 69 33 C70 23 83 21 91 33 C101 23 115 27 114 37 C113 47 101 56 90 62 Z
+                 M138 24 Q151 25 166 23 M157 25 Q154 37 150 53 C145 69 128 71 123 58"
             />
+            <filter id="welcome-sand-grain" x="-15%" y="-25%" width="130%" height="150%">
+              <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="2" seed="7" result="grain" />
+              <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
           </defs>
-          <use href="#welcome-sand-initials" stroke="#b58a60" strokeWidth="8" opacity=".23" />
-          <use href="#welcome-sand-initials" transform="translate(.5 2)" stroke="#fff0ca" strokeWidth="4.5" opacity=".85" />
-          <use href="#welcome-sand-initials" stroke="#92704e" strokeWidth="3.5" opacity=".84" />
+          <g filter="url(#welcome-sand-grain)">
+            <use href="#welcome-sand-initials" stroke="#ad8256" strokeWidth="8" opacity=".33" />
+            <use href="#welcome-sand-initials" transform="translate(0 2)" stroke="#f9dfac" strokeWidth="5" opacity=".85" />
+            <use href="#welcome-sand-initials" stroke="#755334" strokeWidth="3" opacity=".88" />
+            <use href="#welcome-sand-initials" transform="translate(1 -2)" stroke="#6d4c31" strokeWidth="2" strokeDasharray=".3 4.5 1.2 6" opacity=".7" />
+          </g>
         </svg>
 
         <div className="pointer-events-none absolute bottom-[13%] left-[85%] w-[18vw] max-w-36 -translate-x-1/2 select-none sm:bottom-[12%]">
-          <Image src={pj} alt="PJ waiting by the shore" className="h-auto w-full [clip-path:polygon(0_0,32%_0,28%_16%,48%_22%,60%_24%,68%_25%,75%_22%,100%_22%,100%_100%,0_100%)]" sizes="(min-width: 800px) 144px, 18vw" draggable={false} />
-          <div aria-hidden="true" className="welcome-head absolute -top-[7%] left-[16%] w-[96%] [clip-path:inset(0_0_50%_0)]">
-            <Image src={pjHead} alt="" draggable={false} className="block h-auto w-full" sizes="220px" />
-          </div>
+          <WelcomeSurfer />
         </div>
         <div
           role="slider"
@@ -157,12 +158,9 @@ export function Welcome() {
             reachShore(position + (event.key === "ArrowRight" ? 8 : -8));
           }}
           style={{ left: `${position}%` }}
-          className="absolute bottom-[16%] w-[27vw] min-w-24 max-w-56 -translate-x-1/2 touch-none select-none rounded-xl outline-offset-8 focus-visible:outline-2 focus-visible:outline-dusk-950 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
+          className="group absolute bottom-[16%] w-[27vw] min-w-24 max-w-56 -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
         >
-          <Image src={jedah} alt="" draggable={false} className="pointer-events-none h-auto w-full [clip-path:polygon(0_42%,32%_27%,36%_24%,41%_24%,49%_24%,100%_31%,100%_100%,0_100%)]" sizes="(min-width: 830px) 224px, 27vw" />
-          <div aria-hidden="true" className="welcome-head welcome-head-surfing pointer-events-none absolute -top-[3%] left-[14%] w-[42%]">
-            <Image src={jedahHead} alt="" draggable={false} className="h-auto w-full" sizes="80px" />
-          </div>
+          <WelcomeSurfer surfing />
         </div>
       </div>
     </dialog>
