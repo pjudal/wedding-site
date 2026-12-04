@@ -29,9 +29,9 @@ export function WelcomeGetaway({ onFinish }: { onFinish: () => void }) {
         <path d="M82 94V79Q100 67 114 80L123 94Z" fill="#f7e6a3" />
         <path d="M141 93V79Q155 69 171 81L188 88L185 95Z" fill="#24242b" />
         <path d="M177 84L188 66L197 68L189 86" fill="#a3d0cc" stroke="#f6f1df" strokeWidth="4" strokeLinejoin="round" />
-        <path d="M18 110Q20 96 38 91L56 86H174L197 81Q218 82 243 92L261 99Q269 104 269 117L264 125H22Z" fill="#eab693" />
-        <path d="M19 112H269L264 125H22Z" fill="#ca8972" />
-        <path d="M24 106H262M123 94H138" fill="none" stroke="#fff4dc" strokeWidth="3" strokeLinecap="round" />
+        <path d="M18 110Q20 96 38 91L56 86H174L197 81Q218 82 243 92L261 99Q269 104 269 117L264 125H22Z" fill="#fffdf8" />
+        <path d="M19 112H269L264 125H22Z" fill="#d7dfe0" />
+        <path d="M24 106H262M123 94H138" fill="none" stroke="#a3b4bc" strokeWidth="3" strokeLinecap="round" />
         <path d="M20 103H34M253 96L263 101" fill="none" stroke="#f7e6a3" strokeWidth="6" strokeLinecap="round" />
         <g fill="none" stroke="#455c63" strokeWidth="2.5">
           <ellipse cx="25" cy="118" rx="6" ry="3.5" transform="rotate(-27 25 118)" />
