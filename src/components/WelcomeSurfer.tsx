@@ -3,7 +3,7 @@ import pjHead from "@/assets/welcome-pj-cutout.png";
 
 export function WelcomeSurfer({ surfing = false }: { surfing?: boolean }) {
   return (
-    <svg viewBox="0 0 180 200" className="pointer-events-none block w-full" aria-hidden="true">
+    <svg viewBox="0 0 180 200" className="pointer-events-none block w-full overflow-visible" aria-hidden="true">
       <g stroke="#26384a" strokeWidth="0" strokeLinecap="round" strokeLinejoin="round">
         {surfing && (
           <>
@@ -34,11 +34,11 @@ export function WelcomeSurfer({ surfing = false }: { surfing?: boolean }) {
       </g>
       <g className={surfing ? "welcome-head welcome-head-surfing" : "welcome-head"} style={{ transformOrigin: "93px 85px" }}>
         {surfing ? (
-          <svg x="61" y="16" width="66" height="88" viewBox="124 11 332 443">
+          <svg x="37" y="-48" width="132" height="176" viewBox="124 11 332 443">
             <image href={jedahHead.src} width={jedahHead.width} height={jedahHead.height} />
           </svg>
         ) : (
-          <image href={pjHead.src} x="66" y="14" width="57" height="77" />
+          <image href={pjHead.src} x="38" y="-63" width="114" height="154" />
         )}
       </g>
     </svg>

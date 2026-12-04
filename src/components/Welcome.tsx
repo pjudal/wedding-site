@@ -100,8 +100,8 @@ export function Welcome() {
             { left: "16%", top: "26%", size: 1 },
             { left: "46%", top: "36%", size: 1 },
             { left: "75%", top: "24%", size: 1 },
-            { left: "13%", top: "15%", size: 1.5 },
-            { left: "32%", top: "43%", size: 1.3 },
+            { left: "13%", top: "19%", size: 4.5 },
+            { left: "32%", top: "43%", size: 3.9 },
             { left: "59%", top: "23%", size: 1.7 },
           ].map(({ left, top, size }, index) => (
             <span
