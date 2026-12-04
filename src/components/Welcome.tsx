@@ -179,7 +179,7 @@ export function Welcome() {
           </g>
         </svg>
 
-        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[16%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 select-none sm:bottom-[14%]">
+        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[19%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 select-none sm:bottom-[17%]">
           <WelcomeSurfer />
         </div>
         <div
@@ -206,7 +206,7 @@ export function Welcome() {
             moveTowardPj(visiblePosition + (event.key === "ArrowRight" ? 8 : -8));
           }}
           style={{ left: `${visiblePosition}%` }}
-          className="group absolute bottom-[16%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
+          className="group absolute bottom-[19%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[17%] [cursor:grab] active:cursor-grabbing"
         >
           <WelcomeSurfer surfing />
         </div>

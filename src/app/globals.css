@@ -324,7 +324,7 @@ body:has(dialog[open]) {
 
 .welcome-scroll-reveal {
   clip-path: inset(0 0 0 var(--welcome-scroll-edge));
-  animation: welcome-unroll 2.8s cubic-bezier(.55, .03, .44, 1) both;
+  animation: welcome-unroll 4s cubic-bezier(.55, .03, .44, 1) both;
 }
 
 .welcome-scroll-roll {
