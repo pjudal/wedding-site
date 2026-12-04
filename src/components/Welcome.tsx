@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { WelcomeSurfer } from "./WelcomeSurfer";
 
 const start = 20;
-const shore = 62;
+const shore = 58;
 const pjPosition = 75;
 const welcomeKey = "wedding-welcome-completed";
 
@@ -84,7 +84,7 @@ export function Welcome() {
           <span className="welcome-cloud left-[12%] top-[30%]" />
           <span className="welcome-cloud right-[13%] top-[25%] scale-75" />
           <span className="welcome-water absolute inset-x-0 bottom-0 top-[47%]" />
-          <span className="welcome-shore absolute inset-x-0 bottom-0 h-[47%]" />
+          <span className="welcome-shore absolute inset-x-0 bottom-0 h-full" />
         </div>
 
         <div className="absolute inset-x-5 top-[8%] text-center sm:top-[9%]">
@@ -136,7 +136,7 @@ export function Welcome() {
           </g>
         </svg>
 
-        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[9%] w-[20vw] max-w-40 -translate-x-1/2 select-none">
+        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[8%] w-[min(24vw,32dvh,19rem)] -translate-x-1/2 select-none">
           <WelcomeSurfer />
         </div>
         <div
@@ -159,7 +159,7 @@ export function Welcome() {
             reachShore(position + (event.key === "ArrowRight" ? 8 : -8));
           }}
           style={{ left: `${position}%` }}
-          className="group absolute bottom-[16%] w-[24vw] min-w-24 max-w-56 -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
+          className="group absolute bottom-[16%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
         >
           <WelcomeSurfer surfing />
         </div>

@@ -301,7 +301,7 @@ body:has(dialog[open]) {
 /* The shoreline crosses the foreground just beyond the board's finish point. */
 .welcome-shore {
   background: #f6f1df;
-  clip-path: polygon(66% 100%, 69% 83%, 73% 65%, 78% 46%, 86% 24%, 100% 0, 100% 100%);
+  clip-path: polygon(65.5% 100%, 65.8% 96%, 68% 88%, 69.5% 77%, 71% 67%, 74% 57%, 79% 42%, 84% 38%, 88% 31%, 90% 23%, 95% 13%, 98% 8%, 100% 3.5%, 100% 100%);
 }
 
 .welcome-shore::after {
@@ -309,5 +309,5 @@ body:has(dialog[open]) {
   position: absolute;
   inset: 0;
   background: #ead7af;
-  clip-path: polygon(68% 100%, 71% 83%, 75% 65%, 80% 46%, 88% 24%, 100% 4%, 100% 100%);
+  clip-path: polygon(66.3% 100%, 66.6% 96%, 68.8% 88%, 70.3% 77%, 71.8% 67%, 74.8% 57%, 79.8% 42%, 84.8% 38%, 88.8% 31%, 90.8% 23%, 95.8% 13%, 98.8% 8%, 100% 5%, 100% 100%);
 }
