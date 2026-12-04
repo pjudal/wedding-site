@@ -298,15 +298,16 @@ body:has(dialog[open]) {
   background: linear-gradient(#71b3b5 0 16%, #7fc0bf 16% 42%, #89c9c4 42% 63%, #9bd4cd 63%);
 }
 
+/* The shoreline crosses the foreground just beyond the board's finish point. */
 .welcome-shore {
   background: #f6f1df;
-  clip-path: polygon(0 89%, 22% 79%, 44% 61%, 63% 41%, 82% 20%, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(66% 100%, 69% 83%, 73% 65%, 78% 46%, 86% 24%, 100% 0, 100% 100%);
 }
 
 .welcome-shore::after {
   content: "";
   position: absolute;
-  inset: 10% 0 0;
+  inset: 0;
   background: #ead7af;
-  clip-path: polygon(0 89%, 22% 79%, 44% 61%, 63% 41%, 82% 20%, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(68% 100%, 71% 83%, 75% 65%, 80% 46%, 88% 24%, 100% 4%, 100% 100%);
 }

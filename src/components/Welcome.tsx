@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { WelcomeSurfer } from "./WelcomeSurfer";
 
 const start = 20;
-const shore = 78;
+const shore = 62;
+const pjPosition = 75;
 const welcomeKey = "wedding-welcome-completed";
 
 let completedThisVisit = false;
@@ -135,7 +136,7 @@ export function Welcome() {
           </g>
         </svg>
 
-        <div className="pointer-events-none absolute bottom-[13%] left-[85%] w-[18vw] max-w-36 -translate-x-1/2 select-none sm:bottom-[12%]">
+        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[9%] w-[20vw] max-w-40 -translate-x-1/2 select-none">
           <WelcomeSurfer />
         </div>
         <div
@@ -158,7 +159,7 @@ export function Welcome() {
             reachShore(position + (event.key === "ArrowRight" ? 8 : -8));
           }}
           style={{ left: `${position}%` }}
-          className="group absolute bottom-[16%] w-[27vw] min-w-24 max-w-56 -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
+          className="group absolute bottom-[16%] w-[24vw] min-w-24 max-w-56 -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[14%] [cursor:grab] active:cursor-grabbing"
         >
           <WelcomeSurfer surfing />
         </div>
