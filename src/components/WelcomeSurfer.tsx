@@ -38,7 +38,7 @@ export function WelcomeSurfer({ surfing = false }: { surfing?: boolean }) {
             <image href={jedahHead.src} width={jedahHead.width} height={jedahHead.height} />
           </svg>
         ) : (
-          <image href={pjHead.src} x="38" y="-63" width="114" height="154" />
+          <image href={pjHead.src} x="55.1" y="-16.8" width="79.8" height="107.8" />
         )}
       </g>
     </svg>

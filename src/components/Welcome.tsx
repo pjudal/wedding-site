@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { WelcomeGetaway } from "./WelcomeGetaway";
 import { WelcomeSurfer } from "./WelcomeSurfer";
 
 const start = 20;
 const pjPosition = 75;
 // Allow room for Jedah’s board and hair, PJ’s head, and the bobbing motion.
-const characterSpacing = 0.8;
+const characterSpacing = 0.76;
 const welcomeKey = "wedding-welcome-completed";
 
 let completedThisVisit = false;
@@ -19,7 +20,7 @@ export function Welcome() {
   const drag = useRef<{ id: number; startX: number; startPosition: number } | null>(null);
   const [position, setPosition] = useState(start);
   const [arrived, setArrived] = useState(false);
-  const [tearing, setTearing] = useState(false);
+  const [gettingAway, setGettingAway] = useState(false);
   const [landingPosition, setLandingPosition] = useState(pjPosition - 24 * characterSpacing);
   const visiblePosition = Math.min(position, landingPosition);
   const progress = Math.round(((visiblePosition - start) / (landingPosition - start)) * 100);
@@ -76,8 +77,7 @@ export function Welcome() {
         closeWelcome();
         return;
       }
-      setTearing(true);
-      timer.current = setTimeout(closeWelcome, 850);
+      setGettingAway(true);
     }, 650);
   }
 
@@ -104,14 +104,11 @@ export function Welcome() {
     if (drag.current?.id === event.pointerId) drag.current = null;
   }
 
-  function renderBeach(copy = false) {
-    const paperId = copy ? "right" : "left";
-    return (
+  const beach = (
       <div
-        ref={copy ? undefined : course}
-        inert={copy}
-        aria-hidden={copy || undefined}
-        className={`absolute inset-0 isolate overflow-hidden bg-dusk-100 ${copy ? "welcome-paper-right" : tearing ? "welcome-paper-left" : ""}`}
+        ref={course}
+        inert={gettingAway}
+        className={`absolute inset-0 isolate overflow-hidden bg-dusk-100 ${gettingAway ? "invisible" : ""}`}
       >
         <div aria-hidden="true" className="welcome-coast pointer-events-none absolute inset-0">
           <span className="welcome-cloud left-[12%] top-[30%]" />
@@ -121,11 +118,11 @@ export function Welcome() {
         </div>
 
         <div className="absolute inset-x-5 top-[8%] text-center sm:top-[9%]">
-          {!copy && <h1 id="welcome-title" tabIndex={-1} className="sr-only">PJ and JM’s wedding welcome</h1>}
-          <p className="font-serif text-3xl font-semibold leading-tight text-dusk-950 sm:text-5xl" aria-live={copy ? undefined : "polite"}>
+          <h1 id="welcome-title" tabIndex={-1} className="sr-only">PJ and JM’s wedding welcome</h1>
+          <p className="font-serif text-3xl font-semibold leading-tight text-dusk-950 sm:text-5xl" aria-live="polite">
             {arrived ? "You made it! Welcome to our wedding." : <>Bring Jedah home to PJ <span aria-hidden="true" className="inline-block text-rose-700">♡</span></>}
           </p>
-          {!copy && <p id="surf-keys" className="sr-only">Use the left and right arrow keys to guide Jedah toward PJ.</p>}
+          <p id="surf-keys" className="sr-only">Use the left and right arrow keys to guide Jedah toward PJ.</p>
         </div>
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-white">
@@ -164,21 +161,21 @@ export function Welcome() {
         >
           <defs>
             <path
-              id={`welcome-sand-initials-${paperId}`}
+              id="welcome-sand-initials"
               d="M17 55 Q21 42 25 29 L32 12 M31 14 C44 8 59 13 57 23 C55 32 41 35 24 33
                  M90 62 C79 54 68 43 69 33 C70 23 83 21 91 33 C101 23 115 27 114 37 C113 47 101 56 90 62 Z
                  M138 24 Q151 25 166 23 M157 25 Q154 37 150 53 C145 69 128 71 123 58"
             />
-            <filter id={`welcome-sand-grain-${paperId}`} x="-15%" y="-25%" width="130%" height="150%">
+            <filter id="welcome-sand-grain" x="-15%" y="-25%" width="130%" height="150%">
               <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="2" seed="7" result="grain" />
               <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G" />
             </filter>
           </defs>
-          <g filter={`url(#welcome-sand-grain-${paperId})`}>
-            <use href={`#welcome-sand-initials-${paperId}`} stroke="#ad8256" strokeWidth="8" opacity=".33" />
-            <use href={`#welcome-sand-initials-${paperId}`} transform="translate(0 2)" stroke="#f9dfac" strokeWidth="5" opacity=".85" />
-            <use href={`#welcome-sand-initials-${paperId}`} stroke="#755334" strokeWidth="3" opacity=".88" />
-            <use href={`#welcome-sand-initials-${paperId}`} transform="translate(1 -2)" stroke="#6d4c31" strokeWidth="2" strokeDasharray=".3 4.5 1.2 6" opacity=".7" />
+          <g filter="url(#welcome-sand-grain)">
+            <use href="#welcome-sand-initials" stroke="#ad8256" strokeWidth="8" opacity=".33" />
+            <use href="#welcome-sand-initials" transform="translate(0 2)" stroke="#f9dfac" strokeWidth="5" opacity=".85" />
+            <use href="#welcome-sand-initials" stroke="#755334" strokeWidth="3" opacity=".88" />
+            <use href="#welcome-sand-initials" transform="translate(1 -2)" stroke="#6d4c31" strokeWidth="2" strokeDasharray=".3 4.5 1.2 6" opacity=".7" />
           </g>
         </svg>
 
@@ -186,11 +183,11 @@ export function Welcome() {
           <WelcomeSurfer />
         </div>
         <div
-          ref={copy ? undefined : surfer}
+          ref={surfer}
           role="slider"
           tabIndex={0}
           aria-label="Jedah on her surfboard"
-          aria-describedby={copy ? undefined : "surf-keys"}
+          aria-describedby="surf-keys"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
@@ -214,19 +211,18 @@ export function Welcome() {
           <WelcomeSurfer surfing />
         </div>
       </div>
-    );
-  }
+  );
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby="welcome-title"
       onCancel={(event) => event.preventDefault()}
-      data-tearing={tearing || undefined}
+      data-getaway={gettingAway || undefined}
       className="welcome-dialog w-full max-w-none bg-transparent p-0 text-dusk-950 backdrop:bg-cream open:fixed open:inset-0 open:m-0 open:grid open:h-dvh open:max-h-none open:place-items-center"
     >
-      {renderBeach()}
-      {tearing && renderBeach(true)}
+      {beach}
+      {gettingAway && <WelcomeGetaway onFinish={closeWelcome} />}
     </dialog>
   );
 }
