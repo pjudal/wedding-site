@@ -20,10 +20,11 @@ export function WelcomeSurfer({ surfing = false }: { surfing?: boolean }) {
         )}
         <path d={surfing
           ? "M76 94L58 109L41 119Q35 122 39 128Q42 131 47 127L65 118L80 105M113 94L130 101L148 87Q156 84 156 92L133 114L113 107"
-          : "M76 94L62 101L60 128Q63 135 70 129L76 112M113 96L129 91L133 73Q140 68 143 75L141 101L118 112"}
+          : "M76 94L62 101L60 128Q63 135 70 129L76 112"}
           fill="#d49972" />
         {!surfing && (
-          <g>
+          <g className="welcome-bouquet-wave" style={{ transformOrigin: "116px 103px" }}>
+            <path d="M113 96L129 91L133 73Q140 68 143 75L141 101L118 112" fill="#d49972" />
             <path d="M137 78 134 52M137 78 149 45M137 78 161 57" stroke="#537e67" strokeWidth="2.5" />
             <path d="M142 65q-13-2-14-10 10-1 14 10Zm3 0q3-12 13-12-1 9-13 12Z" fill="#70937a" />
             <path d="M127 59q14 7 31 3l-19 21Z" fill="#7190ac" />
