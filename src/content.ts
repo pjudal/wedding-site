@@ -152,14 +152,17 @@ export const weddingTimeline = [
     date: "Saturday, March 20",
     title: "Ease into the weekend",
     note: "If you’re joining us a day early, settle in and take it easy by the beach.",
-    events: [{ label: "Settle in by the sea", time: "2:00 PM" }],
+    events: [
+      { label: "Settle in by the sea", time: "2:00 PM" },
+      { label: "Welcome Dinner", time: "8:00 PM" },
+    ],
   },
   {
     date: "Sunday, March 21",
     title: "The wedding day",
     note: "Come hungry for brunch, then join us for seaside vows, dinner, and dancing.",
     events: [
-      { label: "Welcome Brunch", time: "10:00 AM" },
+      { label: "Wedding Day Brunch", time: "10:00 AM" },
       { label: "Unplugged Ceremony", time: site.ceremonyTimeLabel },
       { label: "Cocktail Hour", time: "5:30 PM" },
       { label: "Program", time: "7:00 PM" },
@@ -170,7 +173,7 @@ export const weddingTimeline = [
     date: "Monday, March 22",
     title: "Until next time",
     note: "Take it slow this morning. You’ve still got half the day to enjoy La Union before heading home. Then again, it’s Holy Week. Heading straight home might be wishful thinking. 😉",
-    events: [{ label: "Wrap up at Bulod", time: "12:00 PM" }],
+    events: [{ label: "Farewell Lunch", time: "12:00 PM" }],
   },
 ];
 

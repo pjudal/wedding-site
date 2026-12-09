@@ -1,4 +1,3 @@
-import { Caveat } from "next/font/google";
 import Image from "next/image";
 import dayOnePhoto from "@/assets/timeline-day-1.webp";
 import dayTwoPhoto from "@/assets/timeline-day-2.webp";
@@ -9,15 +8,15 @@ import { timelineIcons } from "./timelineIcons";
 
 const eventIcons: Readonly<Record<string, string>> = {
   "Settle in by the sea": timelineIcons.arrival,
-  "Welcome Brunch": timelineIcons.brunch,
+  "Wedding Day Brunch": timelineIcons.brunch,
   "Unplugged Ceremony": timelineIcons.ceremony,
   "Cocktail Hour": timelineIcons.toast,
   Program: timelineIcons.program,
   Reception: timelineIcons.dinner,
-  "Wrap up at Bulod": timelineIcons.farewell,
+  "Welcome Dinner": timelineIcons.dinner,
+  "Farewell Lunch": timelineIcons.farewell,
 };
 
-const handwriting = Caveat({ subsets: ["latin"], weight: "600" });
 
 export function Schedule() {
   return (
@@ -65,7 +64,7 @@ export function Schedule() {
                     <div className={events.length > 1
                       ? `min-w-0 sm:row-start-1 ${eventIndex % 2 === 0 ? "sm:col-start-3" : "sm:col-start-1 sm:text-right"}`
                       : "min-w-0"}>
-                      <span className={`${handwriting.className} inline-block -rotate-2 whitespace-nowrap rounded-md bg-butter-200 px-2 py-0.5 text-2xl leading-none text-dusk-900`}>{time}</span>
+                      <span className="inline-block -rotate-2 whitespace-nowrap rounded-md bg-butter-200 px-2 py-0.5 font-sans text-lg font-medium leading-none text-dusk-900">{time}</span>
                       <span className="mt-1 block font-serif text-2xl leading-tight text-black">{label}</span>
                     </div>
                   </li>

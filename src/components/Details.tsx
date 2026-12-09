@@ -3,7 +3,8 @@ import { Caveat } from "next/font/google";
 import bulodEntrance from "@/assets/bulod-entrance.webp";
 import bulodBackdrop from "@/assets/bulod-venue-backdrop.webp";
 import bulodPool from "@/assets/bulod-pool.webp";
-import bulodCourtyard from "@/assets/bulod-courtyard.webp";
+import bulodVenueCourtyard from "@/assets/bulod-venue-1.webp";
+import bulodVenuePoolside from "@/assets/bulod-venue-2.webp";
 import engagementProposal from "@/assets/engagement-proposal.webp";
 import engagementRing from "@/assets/engagement-ring.webp";
 import engagementFromThis from "@/assets/engagement-from-this.jpg";
@@ -114,7 +115,7 @@ export function Details() {
         <Image src={bulodBackdrop} alt="" fill sizes="100vw" className="-z-20 object-cover" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dusk-950/65" />
         <div aria-hidden="true" className="scrapbook-edge absolute inset-x-0 -top-1 h-9 bg-dusk-500 sm:h-13" />
-        <Reveal className="mx-auto grid max-w-[108rem] items-center gap-9 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.25fr)_minmax(0,0.7fr)] lg:gap-10">
+        <Reveal className="mx-auto grid max-w-[108rem] items-center gap-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.55fr)_minmax(0,0.6fr)] lg:gap-10">
           <div>
             <h2 className="font-sans text-xl font-medium leading-tight sm:text-3xl">
               <span className="inline-block rounded-md bg-dusk-300 px-3 py-1 text-dusk-950">{detailHeadings.venue}</span>
@@ -127,7 +128,6 @@ export function Details() {
             <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs">
               <a href="https://bulod.ph/" className="underline underline-offset-4">Photos by Bulod</a>
               <a href="https://www.instagram.com/p/DZ9dE6-zExz/" className="underline underline-offset-4">Bulod on Instagram</a>
-              <a href="https://www.instagram.com/p/DeLKtt5zYSS/" className="underline underline-offset-4">Courtyard photo</a>
             </div>
             <a
               href={site.mapsUrl}
@@ -139,7 +139,7 @@ export function Details() {
             </a>
           </div>
 
-          <figure className="mx-auto grid w-full max-w-2xl grid-cols-3 items-start gap-2 px-2 sm:gap-4 sm:max-lg:max-w-none sm:max-lg:px-1">
+          <figure className="mx-auto grid w-full max-w-3xl grid-cols-2 items-start gap-3 px-2 sm:grid-cols-4 sm:gap-4 sm:max-lg:max-w-none sm:max-lg:px-1">
             <div className="scrapbook-print -rotate-5">
               <Image
                 src={bulodEntrance}
@@ -158,9 +158,17 @@ export function Details() {
             </div>
             <div className="scrapbook-print mt-3 -rotate-3">
               <Image
-                src={bulodCourtyard}
-                alt="A tree in Bulod’s courtyard at dusk"
+                src={bulodVenueCourtyard}
+                alt="Outdoor seating beneath a large tree in Bulod’s courtyard"
                 sizes="(min-width: 1024px) 13vw, (min-width: 640px) 180px, 30vw"
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
+            <div className="scrapbook-print mt-9 rotate-3 sm:mt-12">
+              <Image
+                src={bulodVenuePoolside}
+                alt="Bulod’s pool beside lounge chairs and guest rooms"
+                sizes="(min-width: 1024px) 13vw, (min-width: 640px) 22vw, 42vw"
                 className="aspect-[4/5] w-full object-cover"
               />
             </div>
