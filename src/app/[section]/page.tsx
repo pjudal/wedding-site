@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { readAlbumObject } from "@/lib/photos";
 import { notFound, redirect } from "next/navigation";
 import { AlbumLoading, PhotoAlbum } from "@/components/PhotoAlbum";
+import { FirstsTimeline } from "@/components/FirstsTimeline";
+import { firstsPublished, type First } from "@/lib/firsts";
 import { Faq } from "@/components/Faq";
 import { Rsvp } from "@/components/Rsvp";
 import { WeddingDetails } from "@/components/WeddingDetails";
@@ -30,6 +32,25 @@ async function PublishedPhotoAlbum() {
   return published
     ? <PhotoAlbum key={published.revision} initialAlbum={published.album} />
     : <PhotoAlbum />;
+}
+
+async function PublishedFirsts() {
+  try {
+    const saved = await readAlbumObject(firstsPublished);
+    if (saved) return <FirstsTimeline entries={await saved.json() as First[]} />;
+  } catch {
+    return <p role="status" className="mt-12 text-center text-dusk-700">The timeline couldn’t load. Please try again in a moment.</p>;
+  }
+  return (
+    <ol className="mx-auto mt-12 max-w-2xl space-y-8 border-l border-dusk-200 pl-6">
+      {firsts.map(({ title, story }) => (
+        <li key={title}>
+          <h2 className="font-serif text-3xl text-dusk-900">{title}</h2>
+          <p className="mt-2 text-dusk-700">{story ?? "Story coming soon."}</p>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function generateStaticParams() {
@@ -80,14 +101,9 @@ export default async function WeddingPage({ params }: PageProps<"/[section]">) {
         </div>}
 
         {section === "our-story" && (
-          <ol className="mx-auto mt-12 max-w-2xl space-y-8 border-l border-dusk-200 pl-6">
-            {firsts.map(({ title, story }) => (
-              <li key={title}>
-                <h2 className="font-serif text-3xl text-dusk-900">{title}</h2>
-                <p className="mt-2 text-dusk-700">{story ?? "Story coming soon."}</p>
-              </li>
-            ))}
-          </ol>
+          <Suspense fallback={<p className="mt-12 text-center text-dusk-700">Loading timeline…</p>}>
+            <PublishedFirsts />
+          </Suspense>
         )}
       </div>
     </main>

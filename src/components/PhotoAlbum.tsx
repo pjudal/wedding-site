@@ -3,6 +3,7 @@
 import localFont from "next/font/local";
 import { motion, useReducedMotion } from "motion/react";
 import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { photoJpeg as albumJpeg } from "@/lib/photo-jpeg";
 import { ensureIds, mergeAlbum, newPageId, same } from "@/lib/albumSync";
 
 const layouts = {
@@ -225,25 +226,6 @@ async function loadPublishedAlbum(signal?: AbortSignal): Promise<AlbumPage[] | n
   if (data === null) return null;
   if (!isAlbum(data)) throw new Error("Couldn’t read the album.");
   return data;
-}
-
-async function albumJpeg(src: string): Promise<Blob> {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Couldn’t prepare a photo.");
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve, reject) => canvas.toBlob(
-    (file) => file ? resolve(file) : reject(new Error("Couldn’t prepare a photo.")),
-    "image/jpeg", 0.85,
-  ));
 }
 
 async function postAlbum(action: "photo" | "publish" | "draft-photo" | "draft-save", key: string, body: Blob | string) {

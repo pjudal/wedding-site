@@ -340,8 +340,8 @@ export function isAlbumDraftKey(value: string | null) {
   return value !== null && same(value, key);
 }
 
-export async function readOnlineAlbumDraft() {
-  const object = await readAlbumObject(draftFile);
+export async function readOnlineAlbumDraft(key = draftFile) {
+  const object = await readAlbumObject(key);
   if (!object) return { revision: null, pages: null };
   const bytes = new Uint8Array(await object.arrayBuffer());
   // R2 sends a weak ETag (W/"...") when the response gets compressed. The value inside is the same one If-Match compares.
@@ -349,12 +349,12 @@ export async function readOnlineAlbumDraft() {
   return { revision, pages: JSON.parse(new TextDecoder().decode(bytes)) };
 }
 
-export async function saveOnlineAlbumDraft(body: ArrayBuffer, revision: string | null) {
+export async function saveOnlineAlbumDraft(body: ArrayBuffer, revision: string | null, key = draftFile) {
   const bytes = new Uint8Array(body);
   if (backend() === "local") {
     const directory = path.join(LOCAL_DIR, "album");
     await fs.mkdir(directory, { recursive: true });
-    const file = path.join(directory, draftFile);
+    const file = path.join(directory, key);
     let current = null;
     try {
       current = draftTag(readFileSync(file));
@@ -367,7 +367,7 @@ export async function saveOnlineAlbumDraft(body: ArrayBuffer, revision: string |
     renameSync(temporary, file);
     return draftTag(bytes);
   }
-  const response = await r2().fetch(objectUrl(`album/${draftFile}`), {
+  const response = await r2().fetch(objectUrl(`album/${key}`), {
     method: "PUT",
     body,
     headers: {
