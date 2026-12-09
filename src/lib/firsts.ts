@@ -27,9 +27,13 @@ export function firstsPhotoUrl(id: string, draft = false) {
   return `/api/firsts?${draft ? "draftPhoto" : "photo"}=${id}`;
 }
 
-export const defaultFirstsIntro = "We've been through ups and downs throughout our 12 years together. We met in 2012, fell in love in 2014, made it official in 2015, and promised to spend the rest of our lives together in 2026!\n\nHere's some of our memorable stories!";
+const previousFirstsIntro = "We've been through ups and downs throughout our 12 years together. We met in 2012, fell in love in 2014, made it official in 2015, and promised to spend the rest of our lives together in 2026!\n\nHere's some of our memorable stories!";
+
+export const defaultFirstsIntro = "We’ve known each other for 14 years, and we’ve been through plenty of ups and downs along the way. We met in 2012, fell in love in 2014, made it official in 2015, and promised to spend the rest of our lives together in 2026!\n\nAlong the way, we shared a lot of firsts. Here are some of our favorites!";
 
 export function readFirstsContent(saved: First[] | { entries: First[]; intro: string } | null) {
-  if (saved && !Array.isArray(saved)) return saved;
+  if (saved && !Array.isArray(saved)) {
+    return saved.intro === previousFirstsIntro ? { ...saved, intro: defaultFirstsIntro } : saved;
+  }
   return { entries: saved ?? [], intro: defaultFirstsIntro };
 }
