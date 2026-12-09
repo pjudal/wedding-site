@@ -21,13 +21,15 @@ async function readPublishedAlbum() {
 }
 
 async function PublishedPhotoAlbum() {
+  let published: Awaited<ReturnType<typeof readPublishedAlbum>> | null = null;
   try {
-    const { album, revision } = await readPublishedAlbum();
-    return <PhotoAlbum key={revision} initialAlbum={album} />;
+    published = await readPublishedAlbum();
   } catch {
     // Retry through the album endpoint if storage is temporarily unavailable.
-    return <PhotoAlbum />;
   }
+  return published
+    ? <PhotoAlbum key={published.revision} initialAlbum={published.album} />
+    : <PhotoAlbum />;
 }
 
 export function generateStaticParams() {

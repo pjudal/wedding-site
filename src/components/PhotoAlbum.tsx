@@ -111,6 +111,58 @@ function photoFraming(photo: Photo) {
   return { scale: photo.zoom ?? 1, translate: `${photo.x ?? 0}% ${photo.y ?? 0}%` };
 }
 
+// Photos this visit has already downloaded, so turning back to them (or the page-turn copy of them) shows them at once.
+const loadedPhotos = new Set<string>();
+
+// One photo in a pocket. Render it with key={src}: a new photo gets a new <img>, so the browser never keeps showing the
+// previous page's photo while the new one downloads. Until it arrives the pocket stays blank with a small spinner.
+function PocketImage({ src, alt, style, className, eager, onSettled }: {
+  src: string;
+  alt: string;
+  style: ReturnType<typeof photoFraming>;
+  className: string;
+  eager?: boolean;
+  onSettled?: () => void;
+}) {
+  const image = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(() => loadedPhotos.has(src));
+  const settle = (ok: boolean) => {
+    if (ok) loadedPhotos.add(src);
+    setLoaded(true);
+    onSettled?.();
+  };
+  // The photo can finish before React attaches onLoad (server-rendered cover, cached photos).
+  useLayoutEffect(() => {
+    const element = image.current;
+    if (element?.complete) settle(element.naturalWidth > 0);
+    // Only on mount: onLoad/onError cover everything after that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      {!loaded && (
+        <span role="status" aria-label="Loading photo" className="absolute inset-1 grid place-items-center bg-white sm:inset-2">
+          <span className="size-6 animate-spin rounded-full border-2 border-dusk-200 border-t-dusk-600 motion-reduce:animate-none" />
+        </span>
+      )}
+      {/* Local drafts contain browser data URLs, so no image optimizer is needed. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={image}
+        src={src}
+        alt={alt}
+        decoding="async"
+        loading={eager ? "eager" : undefined}
+        fetchPriority={eager ? "high" : undefined}
+        onLoad={() => settle(true)}
+        onError={() => settle(false)}
+        style={style}
+        className={`${className} transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+      />
+    </>
+  );
+}
+
 const framingControls = [
   { key: "zoom", label: "Zoom", min: 0.5, max: 3, step: 0.05, initial: 1 },
   { key: "x", label: "Left / right", min: -100, max: 100, step: 1, initial: 0 },
@@ -559,6 +611,8 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   const activeIndex = Math.max(firstInside, index);
   const first = isSpread ? activeIndex - (activeIndex - firstInside) % 2 : activeIndex;
   const visiblePages = pages.slice(first, first + (isSpread ? 2 : 1));
+  // Guests can't open the album until the cover photo has finished loading (or failed, so they're never stuck).
+  const coverLoading = !admin && !!cover?.photos[0] && !coverSettled;
 
   const preloadedPhotos = useRef(new Set<string>());
   useEffect(() => {
@@ -574,6 +628,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
         const image = new Image();
         image.fetchPriority = "low";
         preloadedPhotos.current.add(src);
+        image.onload = () => loadedPhotos.add(src);
         image.onerror = () => preloadedPhotos.current.delete(src);
         image.src = src;
       }
@@ -793,9 +848,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
             return (
               <div key={slot} className="relative grid min-h-0 min-w-0 place-items-center overflow-hidden album-pocket rounded-[2px] p-1 focus-within:ring-2 focus-within:ring-dusk-700 sm:p-2">
                 {photo ? (
-                  // Local drafts contain browser data URLs, so no image optimizer is needed.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photoDisplayUrl(photo)} decoding="async" alt={photo.name} style={photoFraming(photo)} className="absolute inset-0 size-full object-contain p-1 sm:p-2" />
+                  <PocketImage key={photoDisplayUrl(photo)} src={photoDisplayUrl(photo)} alt={photo.name} style={photoFraming(photo)} className="absolute inset-0 size-full object-contain p-1 sm:p-2" />
                 ) : editable && <span className="px-1 text-center text-xs font-semibold text-dusk-700 sm:text-sm">+ Add photo</span>}
                 <PocketCaption photo={photo} />
                 {editable && <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" aria-label={`Choose photo for pocket ${slot + 1}`} disabled={busy} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0" onChange={(event) => {
@@ -887,7 +940,8 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
           <motion.button
             type="button"
             aria-label="Open album"
-            disabled={busy || opening || firstInside >= pages.length}
+            disabled={busy || opening || firstInside >= pages.length || coverLoading}
+            aria-busy={coverLoading}
             animate={opening ? { rotateY: -88, opacity: 0.25 } : { rotateY: 0, opacity: 1 }}
             transition={{ duration: 0.3 }}
             whileHover={reducedMotion || opening ? undefined : { rotateY: -7 }}
@@ -904,14 +958,14 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
             <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
             <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
               {cover?.photos[0] && (
-                // Local drafts use data URLs.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={cover.photos[0].src} src={photoDisplayUrl(cover.photos[0], true)} loading="eager" fetchPriority="high" onLoad={() => setCoverSettled(true)} onError={() => setCoverSettled(true)} alt="" style={photoFraming(cover.photos[0])} className="size-full object-contain p-1" />
+                <PocketImage key={photoDisplayUrl(cover.photos[0], true)} src={photoDisplayUrl(cover.photos[0], true)} alt="" eager onSettled={() => setCoverSettled(true)} style={photoFraming(cover.photos[0])} className="size-full object-contain p-1" />
               )}
               <PocketCaption photo={cover?.photos[0]} />
             </span>
             {cover?.caption && <span className="wrap-anywhere font-serif text-sm uppercase tracking-wider">{cover.caption}</span>}
-            {firstInside < pages.length && <span className="text-sm font-semibold underline underline-offset-4">Open album →</span>}
+            {firstInside < pages.length && (coverLoading
+              ? <span className="text-sm font-semibold opacity-80">Loading the album…</span>
+              : <span className="text-sm font-semibold underline underline-offset-4">Open album →</span>)}
           </motion.button>
           {editing && cover && (
             <label className="relative mx-auto mt-4 flex min-h-11 w-fit cursor-pointer items-center rounded-full bg-butter-200 px-4 text-sm font-semibold focus-within:outline-2">
