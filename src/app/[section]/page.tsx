@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { readAlbumObject } from "@/lib/photos";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { AlbumLoading, PhotoAlbum } from "@/components/PhotoAlbum";
 import { FirstsTimeline } from "@/components/FirstsTimeline";
 import { firstsPublished, type First } from "@/lib/firsts";
@@ -35,6 +36,7 @@ async function PublishedPhotoAlbum() {
 }
 
 async function PublishedFirsts() {
+  await connection();
   try {
     const saved = await readAlbumObject(firstsPublished);
     if (saved) return <FirstsTimeline entries={await saved.json() as First[]} />;
