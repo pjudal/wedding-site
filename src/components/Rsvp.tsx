@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { site } from "@/content";
-import { cleanAnswers, isDisplayField, questionPages, type Answers, type Question } from "@/lib/rsvp-questions";
+import { answerProblem, cleanAnswers, isDisplayField, questionPages, type Answers, type Question } from "@/lib/rsvp-questions";
 import { RsvpQuestionField } from "./RsvpQuestionField";
 import { RsvpEnvelope } from "./RsvpEnvelope";
 
@@ -219,6 +219,12 @@ export function Rsvp() {
                 if (question.kind === "custom" && question.fields.some((field) => field.required &&
                   !answers[field.id]?.some((value) => value.trim()))) {
                   setError("Please answer this question to continue.");
+                  return;
+                }
+                const problem = question.kind === "custom" && question.fields
+                  .map((field) => answerProblem(field.type, answers[field.id]?.[0] ?? "")).find(Boolean);
+                if (problem) {
+                  setError(problem);
                   return;
                 }
                 if (lastQuestion) void submit(event);

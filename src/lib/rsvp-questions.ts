@@ -1,4 +1,24 @@
-export const questionTypes = ["short text", "paragraph", "single choice", "checkboxes", "dropdown", "instructions", "image", "QR code"] as const;
+export const questionTypes = ["short text", "paragraph", "email", "phone number", "single choice", "checkboxes", "dropdown", "instructions", "image", "QR code"] as const;
+
+// Philippine mobile numbers: 09XX XXX XXXX, +63 9XX XXX XXXX or 63 9XX XXX XXXX. Spaces, dashes, dots and brackets are fine.
+export function isPhilippineMobile(value: string) {
+  return /^(?:\+63|63|0)9\d{9}$/.test(value.replace(/[\s\-.()]/g, ""));
+}
+
+export function isEmailAddress(value: string) {
+  return value.length <= 254 && /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[a-z]{2,}$/i.test(value.trim());
+}
+
+/** What's wrong with an answer, in words for the guest, or null when it's fine (or empty: "required" is checked separately). */
+export function answerProblem(type: Question["type"], value: string) {
+  const answer = value.trim();
+  if (!answer) return null;
+  if (type === "email" && !isEmailAddress(answer)) return "Please enter a valid email address, like name@example.com.";
+  if (type === "phone number" && !isPhilippineMobile(answer)) {
+    return "Please enter a Philippine mobile number, like 0917 123 4567 or +63 917 123 4567.";
+  }
+  return null;
+}
 
 export type Question = {
   id: string;
@@ -107,6 +127,7 @@ export function cleanAnswers(questions: Question[], raw: unknown, enforceRequire
       value.some((item) => typeof item !== "string" || item.length > 500)) return null;
     const answers = [...new Set(value.map((item: string) => item.trim()).filter(Boolean))];
     if (question.options.length && answers.some((answer) => !question.options.includes(answer))) return null;
+    if (answers.some((answer) => answerProblem(question.type, answer))) return null;
     if (enforceRequired && question.required && !answers.length) return null;
     if (answers.length) result[question.id] = answers;
   }

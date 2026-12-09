@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 // The site soundtrack: plays once the welcome scene finishes ("We’re getting married!" rolls past), then keeps
 // playing while guests move between pages, because it lives in the root layout. One song after the other.
@@ -13,42 +13,73 @@ export const playlist = [
 // No music on the standalone photo pages (QR upload, gallery, projector, photo tools) or the admin pages.
 const QUIET = ["/share", "/gallery", "/live", "/photo-admin", "/photo-cards", "/admin", "/rsvp-admin", "/album-admin"];
 
+// Where the music was, so a full page reload (for example right after a new version of the site goes live) can pick
+// up at the same song and second. Browsers won't start sound by themselves after a reload, so it waits for a tap.
+const positionKey = "site-music-position";
+
 let audio: HTMLAudioElement | null = null;
 let track = 0;
 let started = false;
+let pendingSeek = 0;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
+function remember() {
+  if (!audio) return;
+  try {
+    sessionStorage.setItem(positionKey, JSON.stringify({ track, time: audio.currentTime }));
+  } catch {
+    // Only matters after a reload.
+  }
+}
+
 function player() {
   if (audio || typeof window === "undefined") return audio;
-  audio = new Audio(playlist[0].src);
+  audio = new Audio();
   audio.preload = "none";
-  audio.addEventListener("play", notify);
-  audio.addEventListener("pause", notify);
-  audio.addEventListener("ended", () => {
-    if (track + 1 >= playlist.length) {
-      // Both songs done: rewind to the first one, paused, so the button can start them again.
-      load(0);
-      return;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(positionKey) ?? "null");
+    if (saved && Number.isInteger(saved.track) && playlist[saved.track] && Number.isFinite(saved.time)) {
+      track = saved.track;
+      pendingSeek = saved.time;
+      started = true;
+      // Load just enough to show the song length on the progress bar.
+      audio.preload = "metadata";
     }
-    load(track + 1);
-    void audio?.play().catch(() => {});
+  } catch {
+    // Start from the top.
+  }
+  audio.src = playlist[track].src;
+  for (const event of ["play", "pause", "durationchange", "seeked"]) audio.addEventListener(event, notify);
+  audio.addEventListener("loadedmetadata", () => {
+    if (pendingSeek && audio) audio.currentTime = Math.min(pendingSeek, audio.duration - 1);
+    pendingSeek = 0;
+  });
+  audio.addEventListener("timeupdate", () => {
+    remember();
+    notify();
+  });
+  audio.addEventListener("ended", () => {
+    // Both songs done: rewind to the first one, paused, so the button can start them again.
+    if (track + 1 >= playlist.length) load(0, false);
+    else load(track + 1, true);
   });
   // A missing or broken file skips to the next song instead of leaving the site silent.
   audio.addEventListener("error", () => {
-    if (!started || track + 1 >= playlist.length) return;
-    load(track + 1);
-    void audio?.play().catch(() => {});
+    if (started && track + 1 < playlist.length) load(track + 1, true);
   });
   return audio;
 }
 
-function load(next: number) {
+function load(next: number, play: boolean) {
   const element = player();
   if (!element) return;
-  track = next;
-  element.src = playlist[next].src;
+  track = (next + playlist.length) % playlist.length;
+  pendingSeek = 0;
+  element.src = playlist[track].src;
+  remember();
   notify();
+  if (play) void element.play().catch(() => notify());
 }
 
 /**
@@ -78,52 +109,150 @@ export function startSiteMusic() {
   });
 }
 
+function togglePlay() {
+  const element = player();
+  if (!element) return;
+  started = true;
+  if (element.paused) void element.play().catch(() => {});
+  else element.pause();
+}
+
+function skip(direction: 1 | -1) {
+  const element = player();
+  if (!element) return;
+  const playing = !element.paused;
+  // Back: restart the song if it’s more than a few seconds in, otherwise go to the previous one.
+  if (direction === -1 && (element.currentTime > 3 || track === 0)) {
+    element.currentTime = 0;
+    return;
+  }
+  started = true;
+  load(track + direction, playing);
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-const snapshot = () => `${track}:${audio && !audio.paused ? "playing" : "paused"}`;
+const snapshot = () => [
+  track,
+  audio && !audio.paused ? 1 : 0,
+  Math.floor(audio?.currentTime ?? 0),
+  Number.isFinite(audio?.duration) ? Math.floor(audio!.duration) : 0,
+].join(":");
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+function SkipIcon({ back }: { back?: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-4 ${back ? "-scale-x-100" : ""}`} fill="currentColor">
+      <path d="M5 5.5v13l9-6.5Zm10 0h3v13h-3Z" />
+    </svg>
+  );
+}
+
+function PlayIcon({ playing, className }: { playing: boolean; className: string }) {
+  return playing
+    ? <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="currentColor"><path d="M7 5h3.5v14H7Zm6.5 0H17v14h-3.5Z" /></svg>
+    : <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="currentColor"><path d="M8 5.5v13l10.5-6.5Z" /></svg>;
+}
 
 export function SiteMusic() {
   const pathname = usePathname();
   const quiet = QUIET.some((path) => pathname === path || pathname.startsWith(`${path}/`));
-  const state = useSyncExternalStore(subscribe, snapshot, () => "0:paused");
-  const playing = state.endsWith("playing");
-  const song = playlist[Number(state.split(":")[0])];
+  const state = useSyncExternalStore(subscribe, snapshot, () => "0:0:0:0");
+  const [current, isPlaying, time, duration] = state.split(":").map(Number);
+  const playing = isPlaying === 1;
+  const song = playlist[current];
+  // Touch screens can’t hover, so there a tap on the round button opens the controls instead.
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // Restore where the music was before a reload, so the button shows the right song and progress.
+  useEffect(() => {
+    player();
+    notify();
+  }, []);
 
   // Leaving for a quiet page (for example the photo admin) stops the music.
   useEffect(() => {
     if (quiet) audio?.pause();
   }, [quiet]);
 
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
   if (quiet) return null;
 
+  const label = `${song.title} by ${song.artist}`;
+  const control = "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-dusk-900 transition-colors hover:bg-butter-200 focus-visible:outline-2 focus-visible:outline-dusk-700";
+
   return (
-    <button
-      type="button"
-      onClick={() => {
-        const element = player();
-        if (!element) return;
-        started = true;
-        if (element.paused) void element.play().catch(() => {});
-        else element.pause();
-      }}
-      aria-label={playing ? `Pause music: ${song.title} by ${song.artist}` : `Play music: ${song.title} by ${song.artist}`}
-      title={`${song.title} · ${song.artist}`}
-      className="fixed bottom-4 right-4 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full bg-butter-200 text-dusk-900 shadow-lg ring-1 ring-dusk-900/10 transition-colors hover:bg-butter-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-700 sm:bottom-6 sm:right-6"
-    >
-      {playing ? (
-        <span aria-hidden="true" className="flex h-4 items-end gap-[3px]">
-          {[0, 1, 2].map((bar) => (
-            <span key={bar} className="site-music-bar w-[3px] rounded-full bg-current" style={{ animationDelay: `${bar * -0.35}s` }} />
-          ))}
-        </span>
-      ) : (
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor">
-          <path d="M9 18.5a2.5 2.5 0 1 1-1-2V6l11-2v11.5a2.5 2.5 0 1 1-1-2V7.2l-9 1.6Z" />
-        </svg>
-      )}
-    </button>
+    <div ref={box} className="group fixed bottom-4 right-4 z-40 flex items-center gap-2 sm:bottom-6 sm:right-6">
+      <div
+        role="group"
+        aria-label="Music controls"
+        className={`w-[min(18rem,calc(100vw-6rem))] rounded-2xl bg-cream/95 px-3 py-2 text-dusk-900 shadow-lg ring-1 ring-dusk-900/10 backdrop-blur transition-[opacity,translate] duration-200 ${open
+          ? "visible translate-x-0 opacity-100"
+          : "invisible translate-x-2 opacity-0 group-hover:visible group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-x-0 group-focus-within:opacity-100"}`}
+      >
+        <p className="truncate text-sm font-semibold" title={label}>
+          {song.title} <span className="font-normal text-dusk-700">· {song.artist}</span>
+        </p>
+        <div className="mt-1 flex items-center gap-1">
+          <button type="button" aria-label="Previous song" className={control} onClick={() => skip(-1)}><SkipIcon back /></button>
+          <button type="button" aria-label={playing ? "Pause" : "Play"} className={control} onClick={togglePlay}>
+            <PlayIcon playing={playing} className="size-4" />
+          </button>
+          <button type="button" aria-label="Next song" className={control} onClick={() => skip(1)}><SkipIcon /></button>
+          <span className="ml-1 w-8 shrink-0 text-right text-xs tabular-nums text-dusk-700">{clock(time)}</span>
+          <input
+            type="range"
+            min={0}
+            max={duration || 1}
+            step={1}
+            value={Math.min(time, duration || 0)}
+            disabled={!duration}
+            aria-label={`Song position, ${clock(time)} of ${clock(duration)}`}
+            className="min-w-0 flex-1 cursor-pointer accent-dusk-700 disabled:cursor-default disabled:opacity-40"
+            onChange={(event) => {
+              if (audio) audio.currentTime = Number(event.target.value);
+              notify();
+            }}
+          />
+          <span className="w-8 shrink-0 text-xs tabular-nums text-dusk-700">{duration ? clock(duration) : "-:--"}</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          if (window.matchMedia("(hover: hover)").matches) togglePlay();
+          else setOpen(!open);
+        }}
+        aria-label={playing ? `Pause music: ${label}` : `Play music: ${label}`}
+        aria-expanded={open}
+        title={`${song.title} · ${song.artist}`}
+        className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-butter-200 text-dusk-900 shadow-lg ring-1 ring-dusk-900/10 transition-colors hover:bg-butter-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-700"
+      >
+        {playing ? (
+          <span aria-hidden="true" className="flex h-4 items-end gap-[3px]">
+            {[0, 1, 2].map((bar) => (
+              <span key={bar} className="site-music-bar w-[3px] rounded-full bg-current" style={{ animationDelay: `${bar * -0.35}s` }} />
+            ))}
+          </span>
+        ) : (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor">
+            <path d="M9 18.5a2.5 2.5 0 1 1-1-2V6l11-2v11.5a2.5 2.5 0 1 1-1-2V7.2l-9 1.6Z" />
+          </svg>
+        )}
+      </button>
+    </div>
   );
 }

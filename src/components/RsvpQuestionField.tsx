@@ -31,6 +31,16 @@ export function RsvpQuestionField({ question, value, onChange }: {
     return <input className={input} aria-label={question.label} required={question.required}
       maxLength={500} value={value[0] ?? ""} onChange={(event) => onChange([event.target.value])} />;
   }
+  if (question.type === "email") {
+    return <input className={input} aria-label={question.label} required={question.required} type="email"
+      inputMode="email" autoComplete="email" maxLength={254} placeholder="name@example.com"
+      value={value[0] ?? ""} onChange={(event) => onChange([event.target.value])} />;
+  }
+  if (question.type === "phone number") {
+    return <input className={input} aria-label={question.label} required={question.required} type="tel"
+      inputMode="tel" autoComplete="tel" maxLength={25} placeholder="0917 123 4567 or +63 917 123 4567"
+      value={value[0] ?? ""} onChange={(event) => onChange([event.target.value])} />;
+  }
   if (question.type === "dropdown") {
     return <select className={input} aria-label={question.label} required={question.required}
       value={value[0] ?? ""} onChange={(event) => onChange(event.target.value ? [event.target.value] : [])}>
