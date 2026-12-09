@@ -164,7 +164,7 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
                 </div>
                 <div className="space-y-3">
                   <label className="block text-sm">Title<input className={field} value={entry.title} maxLength={120} onChange={(event) => update(entry.id, { title: event.target.value })} /></label>
-                  <label className="block text-sm">Date<input className={field} type="date" value={entry.date} onChange={(event) => update(entry.id, { date: event.target.value })} /></label>
+                  <label className="block text-sm">Month and year<input className={field} type="month" placeholder="YYYY-MM" value={entry.date.length === 10 ? entry.date.slice(0, 7) : entry.date} onChange={(event) => update(entry.id, { date: event.target.value })} /></label>
                   <label className="block text-sm">Short story<textarea className={field} rows={6} maxLength={1600} value={entry.story} onChange={(event) => update(entry.id, { story: event.target.value })} /></label>
                   <button type="button" className="text-sm font-semibold text-dusk-700 underline" onClick={() => {
                     setEntries(entries.filter((item) => item.id !== entry.id));

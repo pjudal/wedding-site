@@ -1,7 +1,7 @@
 import { firstsPhotoUrl, sortFirsts, type First } from "@/lib/firsts";
 
 const dateFormat = new Intl.DateTimeFormat("en-PH", {
-  year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+  year: "numeric", month: "long", timeZone: "UTC",
 });
 
 export function InstaxPhoto({ entry, src }: { entry: First; src?: string }) {
@@ -36,7 +36,7 @@ export function FirstsTimeline({ entries, draftPhotos }: { entries: First[]; dra
           </div>
           <div className="md:group-even:col-start-1 md:group-even:row-start-1 md:group-even:text-right">
             <h2 className="font-serif text-3xl text-dusk-950 md:text-4xl">{entry.title || "Untitled memory"}</h2>
-            {entry.date && <time dateTime={entry.date} className="mt-1 block text-xs font-semibold tracking-widest text-dusk-700 uppercase">{dateFormat.format(new Date(entry.date))}</time>}
+            {entry.date && <time dateTime={entry.date.slice(0, 7)} className="mt-1 block text-xs font-semibold tracking-widest text-dusk-700">{dateFormat.format(new Date(`${entry.date.slice(0, 7)}-01T00:00:00Z`))}</time>}
             <p className="mt-4 leading-relaxed whitespace-pre-wrap text-dusk-800">{entry.story}</p>
           </div>
         </li>
