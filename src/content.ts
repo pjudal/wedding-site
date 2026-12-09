@@ -99,7 +99,8 @@ export const laUnionFavorites = [
   {
     id: "alpas",
     name: "Alpas",
-    price: 2,
+    description: "Coffee and plants in a garden café in Bacnotan.",
+    price: 3,
     pin: { x: 48, y: 21 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Alpas+Coffee+and+Plant+Studio%2C+Bacnotan%2C+La+Union",
     photoCredit: { name: "leeart", href: "https://ecency.com/hive-163772/%40leeart/peeocpws" },
@@ -107,6 +108,7 @@ export const laUnionFavorites = [
   {
     id: "coffee",
     name: "The Coffee Library",
+    description: "A café stop for coffee and a bite in San Juan.",
     price: 2,
     pin: { x: 39, y: 41 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=The+Coffee+Library+San+Juan%2C+La+Union&query_place_id=ChIJbxXFr-qNkTMRwcGcDMLtdRw",
@@ -115,6 +117,7 @@ export const laUnionFavorites = [
   {
     id: "gefseis",
     name: "Gefseis Greek Grill",
+    description: "Greek dishes near Urbiztondo Beach.",
     price: 2,
     pin: { x: 39, y: 62 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gefseis+Greek+Grill%2C+Urbiztondo+Beach%2C+San+Juan%2C+La+Union&query_place_id=ChIJ81OuSZWNkTMRGJV39WTPNwU",
@@ -123,6 +126,7 @@ export const laUnionFavorites = [
   {
     id: "patio",
     name: "Patio del Sol",
+    description: "A casual seafood stop in La Union.",
     price: 1,
     pin: { x: 31, y: 75 },
     mapsUrl: "https://www.google.com/maps/place/Patio+del+Sol+Seafood+Restaurant/data=!4m2!3m1!1s0x0:0x453f2c3786c297bb",
