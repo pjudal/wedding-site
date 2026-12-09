@@ -8,7 +8,7 @@ import { timelineIcons } from "./timelineIcons";
 
 const eventIcons: Readonly<Record<string, string>> = {
   "Settle in by the sea": timelineIcons.arrival,
-  "Wedding Day Brunch": timelineIcons.brunch,
+  "Love at First Brunch": timelineIcons.brunch,
   "Unplugged Ceremony": timelineIcons.ceremony,
   "Cocktail Hour": timelineIcons.toast,
   Program: timelineIcons.program,

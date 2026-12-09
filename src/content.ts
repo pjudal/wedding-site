@@ -99,6 +99,7 @@ export const laUnionFavorites = [
   {
     id: "alpas",
     name: "Alpas",
+    price: 2,
     pin: { x: 48, y: 21 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Alpas+Coffee+and+Plant+Studio%2C+Bacnotan%2C+La+Union",
     photoCredit: { name: "leeart", href: "https://ecency.com/hive-163772/%40leeart/peeocpws" },
@@ -106,6 +107,7 @@ export const laUnionFavorites = [
   {
     id: "coffee",
     name: "The Coffee Library",
+    price: 2,
     pin: { x: 39, y: 41 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=The+Coffee+Library+San+Juan%2C+La+Union&query_place_id=ChIJbxXFr-qNkTMRwcGcDMLtdRw",
     photoCredit: { name: "xyzAsia", href: "https://www.xyzasia.com/home/best-philippines-road-trips-circumnavigation-north-luzon" },
@@ -113,9 +115,17 @@ export const laUnionFavorites = [
   {
     id: "gefseis",
     name: "Gefseis Greek Grill",
+    price: 2,
     pin: { x: 39, y: 62 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gefseis+Greek+Grill%2C+Urbiztondo+Beach%2C+San+Juan%2C+La+Union&query_place_id=ChIJ81OuSZWNkTMRGJV39WTPNwU",
     photoCredit: { name: "When In Manila", href: "https://www.wheninmanila.com/gefseis-greek-grill-authentic-greek-cuisine-la-union/" },
+  },
+  {
+    id: "patio",
+    name: "Patio del Sol",
+    price: 1,
+    pin: { x: 31, y: 75 },
+    mapsUrl: "https://www.google.com/maps/place/Patio+del+Sol+Seafood+Restaurant/data=!4m2!3m1!1s0x0:0x453f2c3786c297bb",
   },
 ] as const;
 
@@ -162,7 +172,7 @@ export const weddingTimeline = [
     title: "The wedding day",
     note: "Come hungry for brunch, then join us for seaside vows, dinner, and dancing.",
     events: [
-      { label: "Wedding Day Brunch", time: "10:00 AM" },
+      { label: "Love at First Brunch", time: "10:00 AM" },
       { label: "Unplugged Ceremony", time: site.ceremonyTimeLabel },
       { label: "Cocktail Hour", time: "5:30 PM" },
       { label: "Program", time: "7:00 PM" },

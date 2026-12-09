@@ -191,6 +191,14 @@ export function Details() {
               <span className={`${handwriting.className} mt-1 block text-3xl sm:text-4xl group-hover:underline group-focus-visible:underline`}>Get directions</span>
             </span>
           </a>
+          <video
+            aria-label="Bulod venue video"
+            className="mx-auto aspect-[9/16] w-full max-w-xs rounded-xl bg-dusk-950 lg:col-span-full"
+            controls
+            playsInline
+            preload="metadata"
+            src="/bulod-venue.mp4"
+          />
         </Reveal>
         <div aria-hidden="true" className="scrapbook-edge absolute inset-x-0 -bottom-px h-8 rotate-180 bg-dusk-50 sm:h-12" />
       </section>
