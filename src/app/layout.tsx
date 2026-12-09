@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Providers } from "@/components/Providers";
 import { SiteChrome } from "@/components/SiteChrome";
+import { SiteMusic } from "@/components/SiteMusic";
 import { site } from "@/content";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </p>
             </footer>
           </SiteChrome>
+          <SiteMusic />
         </Providers>
       </body>
     </html>

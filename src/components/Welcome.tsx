@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { startSiteMusic, unlockSiteMusic } from "./SiteMusic";
 import { WelcomeGetaway } from "./WelcomeGetaway";
 import { WelcomeSurfer } from "./WelcomeSurfer";
 
@@ -83,11 +84,13 @@ export function Welcome() {
 
   function closeWelcome() {
     dialog.current?.close();
+    startSiteMusic();
     document.getElementById("top")?.focus({ preventScroll: true });
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (arrived || !event.isPrimary || event.button !== 0) return;
+    unlockSiteMusic();
     drag.current = { id: event.pointerId, startX: event.clientX, startPosition: visiblePosition };
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -195,6 +198,8 @@ export function Welcome() {
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={(event) => {
+            // Touch screens only count the lift of a finger as a gesture that may unlock sound.
+            unlockSiteMusic();
             moveDrag(event);
             endDrag(event);
           }}
@@ -203,6 +208,7 @@ export function Welcome() {
           onKeyDown={(event) => {
             if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
             event.preventDefault();
+            unlockSiteMusic();
             moveTowardPj(visiblePosition + (event.key === "ArrowRight" ? 8 : -8));
           }}
           style={{ left: `${visiblePosition}%` }}

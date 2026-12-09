@@ -279,7 +279,6 @@ export function AlbumLoading() {
 
 export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; initialAlbum?: unknown }) {
   const admin = adminKey !== undefined;
-  const albumAudio = useRef<HTMLAudioElement>(null);
   const [published, setPublished] = useState<"loading" | "ready" | "missing" | "failed">(
     initialAlbum === null ? "missing" : isAlbum(initialAlbum) ? "ready" : "loading",
   );
@@ -881,17 +880,6 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
 
   return (
     <section className={`${pocketHandwriting.variable} mx-auto w-full max-w-[82rem]`} aria-label="Photo album">
-      {!admin && (
-        <audio
-          ref={albumAudio}
-          src="/album-a-face-to-call-home.mp3"
-          preload="none"
-          controls
-          hidden={!opened}
-          aria-label="Album soundtrack, A Face to Call Home"
-          className="mx-auto mb-3 max-w-full"
-        />
-      )}
       {admin && <div className="mb-5 flex flex-wrap items-center justify-center gap-3 text-sm text-dusk-900">
         <button type="button" onClick={() => setEditing(!editing)} className="rounded-full bg-butter-200 px-4 py-2 font-semibold">
           {editing ? "Preview album" : "Edit album"}
@@ -946,9 +934,6 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
             transition={{ duration: 0.3 }}
             whileHover={reducedMotion || opening ? undefined : { rotateY: -7 }}
             onClick={() => {
-              void albumAudio.current?.play().catch(() => {
-                // If autoplay is blocked, guests can start playback with the controls.
-              });
               if (reducedMotion) openAlbum();
               else setOpening(true);
             }}
@@ -1042,11 +1027,6 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
             <p aria-live="polite" className="text-center font-serif text-xl text-dusk-900">{visiblePages.length > 1 ? `Pages ${first + 1}–${first + visiblePages.length}` : `Page ${first + 1}`} of {pages.length}</p>
             <div className="flex justify-center">
               <button type="button" disabled={busy} className="min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4" onClick={() => {
-                const audio = albumAudio.current;
-                if (audio) {
-                  audio.pause();
-                  audio.currentTime = 0;
-                }
                 setIndex(0);
                 setOpened(false);
               }}>Close album</button>

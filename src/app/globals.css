@@ -364,3 +364,22 @@ body:has(dialog[open]) {
   18%, 50% { transform: rotate(13deg); }
   34% { transform: rotate(-5deg); }
 }
+
+/* Site music button: three bars that bounce while a song plays. */
+.site-music-bar {
+  height: 100%;
+  transform-origin: bottom;
+  animation: site-music-bar 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes site-music-bar {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-music-bar {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
