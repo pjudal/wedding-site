@@ -113,6 +113,21 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
     }
   }
 
+  const status = busy ? "Working…" : notice || (dirty ? "Unsaved changes" : "");
+  const timelineActions = entries && (
+    <div className="flex flex-wrap justify-center gap-3">
+      <button type="button" className={button} disabled={busy || entries.length >= 150} onClick={() => {
+        setEntries([...entries, { id: crypto.randomUUID(), title: "", date: "", story: "", frame: "portrait", photo: null, zoom: 1, x: 0 }]);
+        setNotice("");
+        setPreview(false);
+        setDirty(true);
+      }}>Add memory</button>
+      <button type="button" className={button} disabled={busy} onClick={() => setPreview(!preview)}>{preview ? "Back to editing" : "Preview timeline"}</button>
+      <button type="button" className={button} disabled={busy || !dirty} onClick={() => void save(false)}>Save draft</button>
+      <button type="button" className={button} disabled={busy} onClick={() => void save(true)}>Publish timeline</button>
+    </div>
+  );
+
   return (
     <div className="mt-8">
       {access === null && (
@@ -125,18 +140,8 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
       )}
       {!entries && access !== null && <p className="text-center">Loading timeline draft…</p>}
       {entries && <>
-        <div className="flex flex-wrap justify-center gap-3">
-          <button type="button" className={button} disabled={busy || entries.length >= 150} onClick={() => {
-            setEntries([...entries, { id: crypto.randomUUID(), title: "", date: "", story: "", frame: "portrait", photo: null, zoom: 1, x: 0 }]);
-            setNotice("");
-            setPreview(false);
-            setDirty(true);
-          }}>Add memory</button>
-          <button type="button" className={button} disabled={busy} onClick={() => setPreview(!preview)}>{preview ? "Back to editing" : "Preview timeline"}</button>
-          <button type="button" className={button} disabled={busy || !dirty} onClick={() => void save(false)}>Save draft</button>
-          <button type="button" className={button} disabled={busy} onClick={() => void save(true)}>Publish timeline</button>
-        </div>
-        <p role="status" className="mt-3 text-center text-sm text-dusk-700">{busy ? "Working…" : notice || (dirty ? "Unsaved changes" : "")}</p>
+        {timelineActions}
+        <p aria-hidden="true" className="mt-3 text-center text-sm text-dusk-700">{status}</p>
         {preview ? <><FirstsIntro intro={intro} />{entries.length > 0 && <FirstsTimeline entries={entries} draftPhotos={photos} />}</> : (
           <div className="mt-6 space-y-6">
             <label className="block text-sm font-semibold">Page description
@@ -186,6 +191,10 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
             {!entries.length && <p className="text-center text-dusk-700">Add a memory to start your timeline.</p>}
           </div>
         )}
+        <div className="mt-6">
+          {timelineActions}
+          <p role="status" className="mt-3 text-center text-sm text-dusk-700">{status}</p>
+        </div>
       </>}
       {!entries && notice && <p role="status" className="mt-3 text-center text-sm text-dusk-700">{notice}</p>}
     </div>
