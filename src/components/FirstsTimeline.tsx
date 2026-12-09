@@ -44,3 +44,8 @@ export function FirstsTimeline({ entries, draftPhotos }: { entries: First[]; dra
     </ol>
   );
 }
+
+export function FirstsIntro({ intro }: { intro: string }) {
+  if (!intro.trim()) return null;
+  return <p className="mx-auto mt-6 max-w-2xl text-center leading-relaxed whitespace-pre-line text-dusk-700">{intro}</p>;
+}

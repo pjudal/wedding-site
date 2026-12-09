@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
-import { firstsDraft, firstsPhotoId, firstsPublished, validFirstDate, type First } from "@/lib/firsts";
+import { defaultFirstsIntro, firstsDraft, firstsPhotoId, firstsPublished, validFirstDate, type First } from "@/lib/firsts";
 import { isAlbumDraftKey, readAlbumObject, readOnlineAlbumDraft, saveOnlineAlbumDraft, writeAlbumObject } from "@/lib/photos";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -73,17 +73,17 @@ export async function POST(request: Request) {
     if (raw.length > 400_000) return error("The timeline is too large.", 400);
     let payload;
     try { payload = JSON.parse(raw); } catch { return error("Invalid timeline.", 400); }
-    const { entries, revision } = payload ?? {};
-    if (!validEntries(entries) || (revision !== null && (typeof revision !== "string" || !/^"[a-f0-9]{32,64}"$/i.test(revision)))) {
+    const { entries, intro = defaultFirstsIntro, revision } = payload ?? {};
+    if (typeof intro !== "string" || intro.length > 1600 || !validEntries(entries) || (revision !== null && (typeof revision !== "string" || !/^"[a-f0-9]{32,64}"$/i.test(revision)))) {
       return error("Invalid timeline draft.", 400);
     }
     if (action === "publish") {
-      if (!entries.length || entries.some((entry) => !entry.title.trim() || !entry.date || !entry.story.trim() || !entry.photo)) {
+      if (entries.some((entry) => !entry.title.trim() || !entry.date || !entry.story.trim() || !entry.photo)) {
         return error("Give every memory a photo, title, date, and story before publishing.", 400);
       }
     }
     const published = action === "publish" ? await readOnlineAlbumDraft(firstsPublished) : null;
-    const body = new TextEncoder().encode(JSON.stringify(entries)).buffer;
+    const body = new TextEncoder().encode(JSON.stringify({ entries, intro })).buffer;
     const nextRevision = await saveOnlineAlbumDraft(body, revision, firstsDraft);
     if (!nextRevision) return error("Another device saved a newer draft. Reload before saving again.", 409);
     if (published) {

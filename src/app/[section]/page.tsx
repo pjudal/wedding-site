@@ -4,8 +4,8 @@ import { readAlbumObject } from "@/lib/photos";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AlbumLoading, PhotoAlbum } from "@/components/PhotoAlbum";
-import { FirstsTimeline } from "@/components/FirstsTimeline";
-import { firstsPublished, type First } from "@/lib/firsts";
+import { FirstsIntro, FirstsTimeline } from "@/components/FirstsTimeline";
+import { firstsPublished, defaultFirstsIntro, readFirstsContent } from "@/lib/firsts";
 import { Faq } from "@/components/Faq";
 import { Rsvp } from "@/components/Rsvp";
 import { WeddingDetails } from "@/components/WeddingDetails";
@@ -39,11 +39,16 @@ async function PublishedFirsts() {
   await connection();
   try {
     const saved = await readAlbumObject(firstsPublished);
-    if (saved) return <FirstsTimeline entries={await saved.json() as First[]} />;
+    if (saved) {
+      const { entries, intro } = readFirstsContent(await saved.json());
+      return <><FirstsIntro intro={intro} />{entries.length > 0 && <FirstsTimeline entries={entries} />}</>;
+    }
   } catch {
     return <p role="status" className="mt-12 text-center text-dusk-700">The timeline couldn’t load. Please try again in a moment.</p>;
   }
   return (
+    <>
+    <FirstsIntro intro={defaultFirstsIntro} />
     <ol className="mx-auto mt-12 max-w-2xl space-y-8 border-l border-dusk-200 pl-6">
       {firsts.map(({ title, story }) => (
         <li key={title}>
@@ -52,6 +57,7 @@ async function PublishedFirsts() {
         </li>
       ))}
     </ol>
+    </>
   );
 }
 

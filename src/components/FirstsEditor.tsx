@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FirstsTimeline, InstaxPhoto } from "./FirstsTimeline";
-import { firstsPhotoUrl, type First } from "@/lib/firsts";
+import { FirstsIntro, FirstsTimeline, InstaxPhoto } from "./FirstsTimeline";
+import { firstsPhotoUrl, readFirstsContent, defaultFirstsIntro, type First } from "@/lib/firsts";
 import { photoJpeg } from "@/lib/photo-jpeg";
 
 const field = "block w-full rounded-lg border border-dusk-200 bg-white px-3 py-2 text-dusk-950";
@@ -11,6 +11,7 @@ const button = "rounded-full bg-dusk-700 px-4 py-2 text-sm font-semibold text-wh
 export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
   const [key, setKey] = useState("");
   const [access, setAccess] = useState<string | null>(needsKey ? null : "");
+  const [intro, setIntro] = useState(defaultFirstsIntro);
   const [entries, setEntries] = useState<First[] | null>(null);
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const [revision, setRevision] = useState<string | null>(null);
@@ -29,7 +30,7 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
     fetch("/api/firsts", { headers, signal }).then(async (response) => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      const list: First[] = data.pages ?? [];
+      const { entries: list, intro } = readFirstsContent(data.pages);
       const ids = Array.from(new Set(list.flatMap((entry) => entry.photo ? [entry.photo] : [])));
       const loaded = await Promise.all(ids.map(async (id) => {
         const response = await fetch(firstsPhotoUrl(id, true), { headers, signal });
@@ -44,6 +45,7 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
       })));
       setRevision(data.revision);
       setEntries(list);
+      setIntro(intro);
       setNotice("");
     }).catch((error: Error) => {
       if (signal.aborted) return;
@@ -95,7 +97,7 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
       const response = await fetch(`/api/firsts?action=${publish ? "publish" : "save"}`, {
         method: "POST",
         headers: { "x-firsts-admin": access ?? "", "Content-Type": "application/json" },
-        body: JSON.stringify({ entries, revision }),
+        body: JSON.stringify({ entries, intro, revision }),
       });
       const result = await response.json();
       if (typeof result.revision === "string") {
@@ -130,13 +132,20 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
             setPreview(false);
             setDirty(true);
           }}>Add memory</button>
-          <button type="button" className={button} disabled={!entries.length || busy} onClick={() => setPreview(!preview)}>{preview ? "Back to editing" : "Preview timeline"}</button>
+          <button type="button" className={button} disabled={busy} onClick={() => setPreview(!preview)}>{preview ? "Back to editing" : "Preview timeline"}</button>
           <button type="button" className={button} disabled={busy || !dirty} onClick={() => void save(false)}>Save draft</button>
-          <button type="button" className={button} disabled={busy || !entries.length} onClick={() => void save(true)}>Publish timeline</button>
+          <button type="button" className={button} disabled={busy} onClick={() => void save(true)}>Publish timeline</button>
         </div>
         <p role="status" className="mt-3 text-center text-sm text-dusk-700">{busy ? "Working…" : notice || (dirty ? "Unsaved changes" : "")}</p>
-        {preview ? <FirstsTimeline entries={entries} draftPhotos={photos} /> : (
+        {preview ? <><FirstsIntro intro={intro} />{entries.length > 0 && <FirstsTimeline entries={entries} draftPhotos={photos} />}</> : (
           <div className="mt-6 space-y-6">
+            <label className="block text-sm font-semibold">Page description
+              <textarea className={field} rows={4} maxLength={1600} value={intro} disabled={busy} onChange={(event) => {
+                setIntro(event.target.value);
+                setNotice("");
+                setDirty(true);
+              }} />
+            </label>
             {entries.map((entry) => (
               <fieldset key={entry.id} disabled={busy} className="grid gap-6 rounded-2xl border border-dusk-200 bg-white/60 p-5 md:grid-cols-[1fr_1.4fr]">
                 <legend className="px-2 font-serif text-xl">{entry.title || "New memory"}</legend>
