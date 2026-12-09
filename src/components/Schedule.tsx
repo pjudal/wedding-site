@@ -32,8 +32,8 @@ export function Schedule() {
         {weddingTimeline.map(({ date, title, note, events }, index) => (
           <li key={date} className="grid min-w-0 content-start gap-y-4 lg:row-span-3 lg:grid-rows-subgrid">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-black">{date}</p>
-              <h3 className="mt-1 font-serif text-2xl font-semibold leading-tight text-black sm:text-3xl">{title}</h3>
+              <p className="text-xs font-semibold uppercase tracking-widest text-white">{date}</p>
+              <h3 className="mt-1 font-serif text-2xl font-semibold leading-tight text-white sm:text-3xl">{title}</h3>
               {note && <p className="mt-2 leading-relaxed text-black">{note}</p>}
             </div>
             <figure className="scrapbook-print relative self-start">
