@@ -73,7 +73,7 @@ export const weddingTabs = [
   { href: "/", label: "Home" },
   { href: "/wedding-details", label: "Sun, Sand, and Schedule" },
   { href: "/travel", label: "Pack Your Bags" },
-  { href: "/our-story", label: "Firsts & Favorites" },
+  { href: "/our-story", label: "Our Favorite Firsts" },
   { href: "/photos", label: "Us, Lately" },
   { href: "/faq", label: "FAQs" },
   { href: "/rsvp", label: "RSVP" },
@@ -86,7 +86,7 @@ export const firsts: { title: string; story?: string }[] = [
 
 export const weddingPages = {
   "wedding-details": { title: "Sun, Sand, and Schedule" },
-  "our-story": { title: "Firsts & Favorites" },
+  "our-story": { title: "Our Favorite Firsts" },
   travel: { title: "Pack Your Bags", intro: "From Manila to Bulod, La Union. The ceremony, reception, and after-party will all take place at Bulod." },
   photos: { title: "Us, Lately" },
   faq: { title: "FAQs" },

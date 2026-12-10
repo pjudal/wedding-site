@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const shortcuts = [
-  { href: "/firsts-admin", title: "Firsts & Favorites", description: "Edit memories, frame photos, and publish the story timeline." },
+  { href: "/firsts-admin", title: "Our Favorite Firsts", description: "Edit memories, frame photos, and publish the story timeline." },
   { href: "/rsvp-admin", title: "RSVP questions", description: "Edit, preview, and publish the RSVP form." },
   { href: "/album-admin", title: "Us, Lately album", description: "Arrange pages and publish the photo album." },
   { href: "/photo-admin", title: "Guest photo admin", description: "Manage guest uploads and open the live slideshow." },
