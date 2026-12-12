@@ -193,6 +193,8 @@ export function Details() {
           </a>
           <video
             aria-label="Bulod venue video"
+            autoPlay
+            muted
             className="mx-auto aspect-[9/16] w-full max-w-xs rounded-xl bg-dusk-950 lg:col-span-full"
             controls
             playsInline
