@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FirstsIntro, FirstsTimeline, InstaxPhoto } from "./FirstsTimeline";
 import { firstsPhotoUrl, readFirstsContent, defaultFirstsIntro, type First } from "@/lib/firsts";
+import { albumPhotoAccept, prepareAlbumPhoto } from "@/lib/album-photo-import";
 import { photoJpeg } from "@/lib/photo-jpeg";
 
 const field = "block w-full rounded-lg border border-dusk-200 bg-white px-3 py-2 text-dusk-950";
@@ -70,9 +71,11 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
 
   async function upload(id: string, file: File) {
     setBusy(true);
-    const source = URL.createObjectURL(file);
+    let source: string | undefined;
     try {
-      const body = await photoJpeg(source);
+      const prepared = await prepareAlbumPhoto(file);
+      if (prepared === file) source = URL.createObjectURL(file);
+      const body = source ? await photoJpeg(source) : prepared;
       const response = await fetch("/api/firsts?action=upload", {
         method: "POST", headers: { "x-firsts-admin": access ?? "" }, body,
       });
@@ -86,7 +89,7 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Couldn’t upload the photo.");
     } finally {
-      URL.revokeObjectURL(source);
+      if (source) URL.revokeObjectURL(source);
       setBusy(false);
     }
   }
@@ -157,7 +160,7 @@ export function FirstsEditor({ needsKey }: { needsKey: boolean }) {
                 <div className="space-y-3">
                   <InstaxPhoto entry={entry} src={entry.photo ? photos[entry.photo] : undefined} />
                   <label className="block text-sm">Photo
-                    <input className={field} type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => {
+                    <input className={field} type="file" accept={albumPhotoAccept} onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (file) void upload(entry.id, file);
                       event.target.value = "";
