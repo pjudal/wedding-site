@@ -3,6 +3,7 @@
 import localFont from "next/font/local";
 import { motion, useReducedMotion } from "motion/react";
 import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { acceptsAlbumPhoto, albumPhotoAccept, prepareAlbumPhoto } from "@/lib/album-photo-import";
 import { photoJpeg as albumJpeg } from "@/lib/photo-jpeg";
 import { ensureIds, mergeAlbum, newPageId, same } from "@/lib/albumSync";
 
@@ -44,12 +45,13 @@ function subscribeToSpread(change: () => void) {
   return () => media.removeEventListener("change", change);
 }
 
-function readPhoto(file: File): Promise<Photo> {
+async function readPhoto(file: File): Promise<Photo> {
+  const photo = await prepareAlbumPhoto(file);
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve({ src: String(reader.result), name: file.name });
     reader.onerror = reject;
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(photo);
   });
 }
 
@@ -689,14 +691,15 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
 
   async function pickPhotos(at: number, files: File[], slot?: number) {
     if (!files.length || busy) return;
-    if (files.some((file) => !/^image\/(jpeg|png|webp|gif|avif)$/i.test(file.type))) {
-      setError("Choose JPG, PNG, WebP, GIF, or AVIF photos.");
+    if (files.some((file) => !acceptsAlbumPhoto(file))) {
+      setError("Choose JPG, PNG, WebP, GIF, AVIF, HEIC, HEIF, or CR3 photos.");
       return;
     }
     setError("");
     setBusy(true);
     try {
-      const loaded = await Promise.all(files.map(readPhoto));
+      const loaded: Photo[] = [];
+      for (const file of files) loaded.push(await readPhoto(file));
       setPages((current) => {
         const selected = [...loaded];
         const next = [...current];
@@ -727,8 +730,8 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
         next[at] = { ...item, photos };
         return next;
       });
-    } catch {
-      setError("The photos couldn’t be opened. Try choosing them again.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "The photos couldn’t be opened. Try choosing them again.");
     } finally {
       setBusy(false);
     }
@@ -833,7 +836,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                   <PocketImage key={photoDisplayUrl(photo)} src={photoDisplayUrl(photo)} alt={photo.name} style={photoFraming(photo)} className="absolute inset-0 size-full object-contain p-1 sm:p-2" />
                 ) : editable && <span className="px-1 text-center text-xs font-semibold text-dusk-700 sm:text-sm">+ Add photo</span>}
                 <PocketCaption photo={photo} />
-                {editable && <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" aria-label={`Choose photo for pocket ${slot + 1}`} disabled={busy} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0" onChange={(event) => {
+                {editable && <input type="file" accept={albumPhotoAccept} aria-label={`Choose photo for pocket ${slot + 1}`} disabled={busy} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0" onChange={(event) => {
                   void pickPhotos(at, Array.from(event.target.files ?? []), slot);
                   event.currentTarget.value = "";
                 }} />}
@@ -938,7 +941,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
           {editing && cover && (
             <label className="relative mx-auto mt-4 flex min-h-11 w-fit cursor-pointer items-center rounded-full bg-butter-200 px-4 text-sm font-semibold focus-within:outline-2">
               {cover.photos[0] ? "Replace cover photo" : "Choose cover photo"}
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
+              <input type="file" accept={albumPhotoAccept} disabled={busy} className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
                 void pickPhotos(0, Array.from(event.target.files ?? []), 0);
                 event.currentTarget.value = "";
               }} />
@@ -1040,7 +1043,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
           </label>
           <label className="relative flex min-h-11 cursor-pointer items-center rounded-full bg-butter-200 px-4 font-semibold focus-within:outline-2">
             Add photos
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} aria-label="Add multiple photos" className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
+            <input type="file" multiple accept={albumPhotoAccept} disabled={busy} aria-label="Add multiple photos" className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
               void pickPhotos(index, Array.from(event.target.files ?? []));
               event.currentTarget.value = "";
             }} />
