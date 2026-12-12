@@ -148,7 +148,7 @@ export function Welcome() {
           ))}
         </div>
 
-        <svg aria-hidden="true" viewBox="0 0 150 140" className="pointer-events-none absolute right-[1%] top-[28%] w-[13vw] max-w-48">
+        <svg aria-hidden="true" viewBox="0 0 150 140" className="pointer-events-none absolute right-[1%] top-[56%] w-[13vw] max-w-48 sm:top-[28%]">
           <path d="M58 127Q59 80 46 43L53 40Q71 82 68 127ZM107 134Q113 91 106 69L113 67Q123 99 115 134Z" fill="#a47b53" />
           <path d="M49 44Q24 33 7 51Q14 22 47 36Q25 15 23 9Q47 11 51 33Q58 9 84 13Q65 24 56 37Q85 28 94 52Q74 41 55 45Q73 52 71 75Q57 51 49 44Z" fill="#537e67" />
           <path d="M109 72Q89 63 80 77Q85 54 106 65Q94 47 94 41Q110 46 112 64Q119 45 139 49Q125 58 117 67Q139 60 148 76Q130 70 115 73Q127 80 125 93Q116 80 109 72Z" fill="#70937a" />
@@ -157,7 +157,7 @@ export function Welcome() {
         <svg
           aria-hidden="true"
           viewBox="0 0 181 79"
-          className="welcome-sand-note pointer-events-none absolute bottom-[4%] right-[9%] w-40 sm:bottom-[3%] sm:right-[10%] sm:w-52"
+          className="welcome-sand-note pointer-events-none absolute bottom-[4%] right-[5%] w-[36vw] sm:bottom-[3%] sm:right-[10%] sm:w-52"
           fill="none"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -182,7 +182,7 @@ export function Welcome() {
           </g>
         </svg>
 
-        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[19%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 select-none sm:bottom-[17%]">
+        <div style={{ left: `${pjPosition}%` }} className="pointer-events-none absolute bottom-[19%] w-[min(34vw,32dvh,19rem)] sm:w-[min(24vw,32dvh,19rem)] sm:min-w-20 sm:max-w-[28vw] -translate-x-1/2 select-none sm:bottom-[17%]">
           <WelcomeSurfer />
         </div>
         <div
@@ -212,7 +212,7 @@ export function Welcome() {
             moveTowardPj(visiblePosition + (event.key === "ArrowRight" ? 8 : -8));
           }}
           style={{ left: `${visiblePosition}%` }}
-          className="group absolute bottom-[19%] w-[min(24vw,32dvh,19rem)] min-w-20 max-w-[28vw] -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[17%] [cursor:grab] active:cursor-grabbing"
+          className="group absolute bottom-[19%] w-[min(34vw,32dvh,19rem)] sm:w-[min(24vw,32dvh,19rem)] sm:min-w-20 sm:max-w-[28vw] -translate-x-1/2 touch-none select-none rounded-xl focus-visible:outline-none focus-visible:brightness-125 sm:bottom-[17%] [cursor:grab] active:cursor-grabbing"
         >
           <WelcomeSurfer surfing />
         </div>

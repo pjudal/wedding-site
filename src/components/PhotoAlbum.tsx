@@ -45,6 +45,12 @@ function subscribeToSpread(change: () => void) {
   return () => media.removeEventListener("change", change);
 }
 
+function subscribeToLandscape(change: () => void) {
+  const media = window.matchMedia("(orientation: landscape)");
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
+
 async function readPhoto(file: File): Promise<Photo> {
   const photo = await prepareAlbumPhoto(file);
   return new Promise((resolve, reject) => {
@@ -570,6 +576,48 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   }, [admin, draftStatus]);
   const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const albumSection = useRef<HTMLElement>(null);
+
+  function exitAlbumFullscreen() {
+    if (document.fullscreenElement === albumSection.current) void document.exitFullscreen().catch(() => {});
+    setFullscreen(false);
+  }
+
+  async function enterAlbumFullscreen() {
+    const section = albumSection.current;
+    setFullscreen(true);
+    if (!section?.requestFullscreen) return;
+    try {
+      await section.requestFullscreen();
+      if (document.fullscreenElement !== section) return;
+      const orientation = screen.orientation as ScreenOrientation & { lock?: (mode: "landscape") => Promise<void> };
+      await orientation?.lock?.("landscape");
+    } catch {
+      // The viewport-sized view also works on phones without native fullscreen or orientation lock.
+    }
+  }
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const section = albumSection.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) setFullscreen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") exitAlbumFullscreen();
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      window.removeEventListener("keydown", onKeyDown);
+      if (document.fullscreenElement === section) void document.exitFullscreen().catch(() => {});
+    };
+  }, [fullscreen]);
   const [index, setIndex] = useState(0);
   useLayoutEffect(() => { indexRef.current = index; }, [index]);
   useLayoutEffect(() => {
@@ -587,7 +635,9 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   const busy = loading || flip !== null;
   const reducedMotion = useReducedMotion();
   const importInput = useRef<HTMLInputElement>(null);
-  const isSpread = useSyncExternalStore(subscribeToSpread, () => window.matchMedia(spreadQuery).matches, () => false);
+  const desktopSpread = useSyncExternalStore(subscribeToSpread, () => window.matchMedia(spreadQuery).matches, () => false);
+  const landscape = useSyncExternalStore(subscribeToLandscape, () => window.matchMedia("(orientation: landscape)").matches, () => false);
+  const isSpread = desktopSpread || (fullscreen && landscape);
   const page = pages[Math.min(index, pages.length - 1)];
   const portraitBackTurn = !isSpread && flip?.delta === -1;
   const cover = pages[0].layout === "cover" ? pages[0] : undefined;
@@ -894,7 +944,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   }
 
   return (
-    <section className={`${pocketHandwriting.variable} mx-auto w-full max-w-[82rem]`} aria-label="Photo album">
+    <section ref={albumSection} className={`${pocketHandwriting.variable} mx-auto w-full ${fullscreen ? "fixed inset-0 z-[100] h-dvh max-w-none overflow-auto overscroll-contain bg-cream px-3 py-2" : "max-w-[82rem]"}`} aria-label="Photo album">
       {admin && <div className="mb-5 flex flex-wrap items-center justify-center gap-3 text-sm text-dusk-900">
         <button type="button" onClick={() => setEditing(!editing)} className="rounded-full bg-butter-200 px-4 py-2 font-semibold">
           {editing ? "Preview album" : "Edit album"}
@@ -979,8 +1029,10 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
         </div>
       ) : (
         <>
-          <div className="mx-auto w-full lg:px-18">
-            <div className={`relative mx-auto w-full ${admin
+          <div className={`mx-auto w-full ${fullscreen ? "px-9" : "lg:px-18"}`}>
+            <div className={`relative mx-auto w-full ${fullscreen
+              ? (isSpread ? "max-w-[min(82rem,calc(150dvh-7.5rem))]" : "max-w-[min(42rem,calc(75dvh-5rem))]")
+              : admin
               ? (isSpread ? "max-w-[min(82rem,max(46rem,123svh))]" : "max-w-2xl")
               : (isSpread ? "max-w-[clamp(24rem,calc(150svh-16.5rem),82rem)]" : "max-w-[clamp(14rem,calc(75svh-9rem),42rem)]")}`}>
               <div className="relative w-full rounded-sm border border-dusk-700 bg-dusk-500 p-2 shadow-xl [perspective:1600px] sm:p-3">
@@ -1028,7 +1080,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                   )}
                 </div>
               </div>
-              <div className="mx-auto mt-4 flex max-w-2xl items-center justify-between px-1 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:-inset-x-17 lg:mt-0 lg:max-w-none">
+              <div className={`flex items-center justify-between ${fullscreen ? "pointer-events-none absolute inset-y-0 -inset-x-10" : "mx-auto mt-4 max-w-2xl px-1 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:-inset-x-17 lg:mt-0 lg:max-w-none"}`}>
                 <div className="pointer-events-auto">
                   <AlbumArrow direction="previous" disabled={busy || first === firstInside} onClick={() => turn(-1)} />
                 </div>
@@ -1038,10 +1090,17 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
               </div>
             </div>
           </div>
-          <div className="mt-4 text-center">
+          <div className={`text-center ${fullscreen ? "mt-1" : "mt-4"}`}>
+            {fullscreen && !landscape && <p className="text-sm text-dusk-700">Turn your phone sideways to see two pages.</p>}
             <p aria-live="polite" className="text-center font-serif text-xl text-dusk-900">{visiblePages.length > 1 ? `Pages ${first + 1}–${first + visiblePages.length}` : `Page ${first + 1}`} of {pages.length}</p>
-            <div className="flex justify-center">
+            <div className="flex justify-center gap-4">
+              {!admin && (
+                <button type="button" disabled={busy} className={`min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4 ${fullscreen ? "" : "lg:hidden"}`} onClick={() => fullscreen ? exitAlbumFullscreen() : void enterAlbumFullscreen()}>
+                  {fullscreen ? "Exit fullscreen" : "View in Fullscreen"}
+                </button>
+              )}
               <button type="button" disabled={busy} className="min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4" onClick={() => {
+                if (fullscreen) exitAlbumFullscreen();
                 setIndex(0);
                 setOpened(false);
               }}>Close album</button>

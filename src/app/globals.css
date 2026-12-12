@@ -383,3 +383,13 @@ body:has(dialog[open]) {
     transform: scaleY(0.7);
   }
 }
+
+@media (width < 40rem) {
+  .welcome-shore {
+    clip-path: polygon(100% 50%, 91% 53%, 82% 57%, 72% 62%, 65% 68%, 60% 76%, 55% 86%, 49% 100%, 100% 100%);
+  }
+
+  .welcome-shore::after {
+    clip-path: polygon(100% 51%, 92% 54%, 83% 58%, 73% 63%, 66% 69%, 61% 77%, 56% 87%, 50% 100%, 100% 100%);
+  }
+}
