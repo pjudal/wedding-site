@@ -737,6 +737,35 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     }
   }
 
+  async function rotatePhoto(at: number, slot: number, photo: Photo) {
+    setBusy(true);
+    setError("");
+    let draftUrl: string | undefined;
+    try {
+      let source = photo.src;
+      if (source.startsWith("draft:")) {
+        const response = await fetch(`/api/album?draft=${encodeURIComponent(source.slice(6))}`, {
+          headers: { "x-album-admin": syncKey.current },
+        });
+        if (!response.ok) throw new Error("Couldn’t load the draft photo.");
+        draftUrl = URL.createObjectURL(await response.blob());
+        source = draftUrl;
+      }
+      const jpeg = await albumJpeg(source, true);
+      const rotated = await readPhoto(new File([jpeg], photo.name, { type: "image/jpeg" }));
+      updatePage(at, (item) => ({
+        ...item,
+        photos: item.photos.map((entry, position) =>
+          position === slot && entry?.src === photo.src ? { ...entry, src: rotated.src } : entry),
+      }));
+    } catch {
+      setError("Couldn’t rotate this photo. Try again.");
+    } finally {
+      if (draftUrl) URL.revokeObjectURL(draftUrl);
+      setBusy(false);
+    }
+  }
+
   async function publishAlbum() {
     if (adminKey === undefined || busy) return;
     setBusy(true);
@@ -1079,6 +1108,9 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
           {page.photos.slice(0, layouts[page.layout].pockets).map((photo, slot) => photo && (
             <fieldset key={slot} className="grid gap-2 rounded-lg border border-dusk-300 px-3 pb-3">
               <legend className="px-1 font-semibold">{page.layout === "cover" ? "Cover photo" : `Pocket ${slot + 1}`}</legend>
+              <button type="button" disabled={busy} onClick={() => void rotatePhoto(index, slot, photo)} className="justify-self-start rounded-full border border-dusk-300 px-3 py-1 font-semibold disabled:opacity-50">
+                Rotate 90° clockwise
+              </button>
               {framingControls.map(({ key, label, min, max, step, initial }) => (
                 <label key={key} className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2">
                   {label}
