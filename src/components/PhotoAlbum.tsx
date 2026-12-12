@@ -14,6 +14,7 @@ const layouts = {
   trio: { name: "One wide, two small", pockets: 3, grid: "grid-cols-2 grid-rows-2 [&>*:first-child]:col-span-2" },
   four: { name: "Four pockets", pockets: 4, grid: "grid-cols-2 grid-rows-2" },
   six: { name: "Six pockets", pockets: 6, grid: "grid-cols-2 grid-rows-3" },
+  nine: { name: "Nine portraits (3 × 3)", pockets: 9, grid: "grid-cols-3 grid-rows-3" },
 };
 
 type Layout = keyof typeof layouts;
