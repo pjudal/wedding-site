@@ -105,7 +105,7 @@ function PocketCaption({ photo }: { photo?: Photo | null }) {
   if (!photo?.showCaption || !photo.caption?.trim()) return null;
   const scale = (photo.captionSize ?? 100) / 100;
   return (
-    <span style={{ fontSize: `clamp(${0.875 * scale}rem, ${3 * scale}vw, ${1.125 * scale}rem)`, color: photo.captionColor ?? defaultCaptionColor }} className={`pointer-events-none absolute inset-x-2 bottom-2 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] whitespace-pre-wrap rounded-sm px-1.5 py-0.5 text-center leading-tight wrap-anywhere [font-family:var(--font-pocket-handwriting),cursive] ${photo.captionBackground === false ? "" : "bg-cream/95 shadow-sm"}`}>
+    <span style={{ fontSize: `calc(var(--album-caption-size, clamp(0.875rem, 3vw, 1.125rem)) * ${scale})`, color: photo.captionColor ?? defaultCaptionColor }} className={`album-caption pointer-events-none absolute inset-x-2 bottom-2 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] whitespace-pre-wrap rounded-sm px-1.5 py-0.5 text-center leading-tight wrap-anywhere [font-family:var(--font-pocket-handwriting),cursive] ${photo.captionBackground === false ? "" : "bg-cream/95 shadow-sm"}`}>
       {photo.caption}
     </span>
   );
@@ -904,15 +904,15 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     if (!paper) return <div className="album-paper aspect-[3/4]" />;
     const layout = layouts[paper.layout];
     return (
-      <div className={`album-paper relative flex aspect-[3/4] min-w-0 flex-col gap-2 overflow-hidden py-4 sm:py-6 ${leftSide ? "pl-4 pr-8 sm:pl-6 sm:pr-11" : "pl-8 pr-4 sm:pl-11 sm:pr-6"}`}>
-        {paper.layout === "cover" && <p className="shrink-0 whitespace-pre-wrap break-words text-center font-serif text-lg font-semibold uppercase leading-tight text-[#58412e] sm:text-2xl">{paper.title}</p>}
-        <div className={`grid min-h-0 flex-1 gap-3 sm:gap-5 ${layout.grid}`}>
+      <div className={`album-paper relative flex aspect-[3/4] min-w-0 flex-col gap-2 overflow-hidden py-4 sm:py-6 ${leftSide ? "album-paper-left pl-4 pr-8 sm:pl-6 sm:pr-11" : "pl-8 pr-4 sm:pl-11 sm:pr-6"}`}>
+        {paper.layout === "cover" && <p className="album-paper-title shrink-0 whitespace-pre-wrap break-words text-center font-serif text-lg font-semibold uppercase leading-tight text-[#58412e] sm:text-2xl">{paper.title}</p>}
+        <div className={`album-pocket-grid grid min-h-0 flex-1 gap-3 sm:gap-5 ${layout.grid}`}>
           {Array.from({ length: layout.pockets }, (_, slot) => {
             const photo = paper.photos[slot];
             return (
               <div key={slot} className="relative grid min-h-0 min-w-0 place-items-center overflow-hidden album-pocket rounded-[2px] p-1 focus-within:ring-2 focus-within:ring-dusk-700 sm:p-2">
                 {photo ? (
-                  <PocketImage key={photoDisplayUrl(photo)} src={photoDisplayUrl(photo)} alt={photo.name} style={photoFraming(photo)} className="absolute inset-0 size-full object-contain p-1 sm:p-2" />
+                  <PocketImage key={photoDisplayUrl(photo)} src={photoDisplayUrl(photo)} alt={photo.name} style={photoFraming(photo)} className="album-pocket-photo absolute inset-0 size-full object-contain p-1 sm:p-2" />
                 ) : editable && <span className="px-1 text-center text-xs font-semibold text-dusk-700 sm:text-sm">+ Add photo</span>}
                 <PocketCaption photo={photo} />
                 {editable && <input type="file" accept={albumPhotoAccept} aria-label={`Choose photo for pocket ${slot + 1}`} disabled={busy} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0" onChange={(event) => {
@@ -926,7 +926,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
             );
           })}
         </div>
-        {paper.layout === "cover" && <p className="shrink-0 whitespace-pre-wrap break-words text-center font-serif text-sm uppercase text-[#58412e] sm:text-base">{paper.caption}</p>}
+        {paper.layout === "cover" && <p className="album-paper-subtitle shrink-0 whitespace-pre-wrap break-words text-center font-serif text-sm uppercase text-[#58412e] sm:text-base">{paper.caption}</p>}
       </div>
     );
   }
@@ -1031,11 +1031,11 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
         <>
           <div className={`mx-auto w-full ${fullscreen ? "px-9" : "lg:px-18"}`}>
             <div className={`relative mx-auto w-full ${fullscreen
-              ? (isSpread ? "max-w-[min(82rem,calc(150dvh-7.5rem))]" : "max-w-[min(42rem,calc(75dvh-5rem))]")
+              ? (isSpread ? "album-fit album-fit-spread max-w-[min(82rem,calc(144dvh-6rem))]" : "album-fit max-w-[min(42rem,calc(72dvh-5rem))]")
               : admin
               ? (isSpread ? "max-w-[min(82rem,max(46rem,123svh))]" : "max-w-2xl")
               : (isSpread ? "max-w-[clamp(24rem,calc(150svh-16.5rem),82rem)]" : "max-w-[clamp(14rem,calc(75svh-9rem),42rem)]")}`}>
-              <div className="relative w-full rounded-sm border border-dusk-700 bg-dusk-500 p-2 shadow-xl [perspective:1600px] sm:p-3">
+              <div className="album-board relative w-full rounded-sm border border-dusk-700 bg-dusk-500 p-2 shadow-xl [perspective:1600px] sm:p-3">
                 <div
                   className={`relative grid [perspective:1600px] ${isSpread ? "grid-cols-2" : "grid-cols-1"} ${editing ? "" : "touch-pan-y select-none cursor-grab active:cursor-grabbing"}`}
                   onPointerDown={startPageDrag}
@@ -1090,7 +1090,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
               </div>
             </div>
           </div>
-          <div className={`text-center ${fullscreen ? "mt-1" : "mt-4"}`}>
+          <div className={`text-center ${fullscreen && landscape ? "mt-1 flex flex-wrap items-center justify-center gap-x-4" : fullscreen ? "mt-1" : "mt-4"}`}>
             {fullscreen && !landscape && <p className="text-sm text-dusk-700">Turn your phone sideways to see two pages.</p>}
             <p aria-live="polite" className="text-center font-serif text-xl text-dusk-900">{visiblePages.length > 1 ? `Pages ${first + 1}–${first + visiblePages.length}` : `Page ${first + 1}`} of {pages.length}</p>
             <div className="flex justify-center gap-4">

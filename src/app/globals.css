@@ -393,3 +393,35 @@ body:has(dialog[open]) {
     clip-path: polygon(100% 51%, 92% 54%, 83% 58%, 73% 63%, 66% 69%, 61% 77%, 56% 87%, 50% 100%, 100% 100%);
   }
 }
+
+/* Scale the fullscreen book from a 500px-wide reference page in either orientation. */
+.album-fit {
+  container-type: inline-size;
+  --album-unit: .2cqw;
+  --album-caption-size: calc(18 * var(--album-unit));
+}
+
+.album-fit-spread {
+  --album-unit: .1cqw;
+}
+
+.album-fit .album-board { padding: calc(12 * var(--album-unit)); }
+.album-fit .album-paper {
+  gap: calc(8 * var(--album-unit));
+  padding: calc(24 * var(--album-unit)) calc(24 * var(--album-unit)) calc(24 * var(--album-unit)) calc(44 * var(--album-unit));
+}
+.album-fit .album-paper-left {
+  padding-inline: calc(24 * var(--album-unit)) calc(44 * var(--album-unit));
+}
+.album-fit .album-paper-title { font-size: calc(24 * var(--album-unit)); }
+.album-fit .album-paper-subtitle { font-size: calc(16 * var(--album-unit)); }
+.album-fit .album-pocket-grid { gap: calc(20 * var(--album-unit)); }
+.album-fit .album-pocket,
+.album-fit .album-pocket-photo { padding: calc(8 * var(--album-unit)); }
+.album-fit .album-binding { width: calc(48 * var(--album-unit)); }
+.album-fit .album-caption {
+  inset-inline: calc(8 * var(--album-unit));
+  bottom: calc(8 * var(--album-unit));
+  max-width: calc(100% - 16 * var(--album-unit));
+  padding: calc(2 * var(--album-unit)) calc(6 * var(--album-unit));
+}
