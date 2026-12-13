@@ -25,7 +25,6 @@ export function Travel() {
         title={weddingPages.travel.title}
         image={heroPhoto}
         wideCrop
-        compactMobile
         imageAlt="PJ and Jedah hold hands under autumn trees, with Jedah carrying a bouquet"
         sections={travelSections}
         intro={weddingPages.travel.intro}

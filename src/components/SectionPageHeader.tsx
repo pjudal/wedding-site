@@ -1,6 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 
-export function SectionPageHeader({ title, image, imageAlt, sections, intro, titlePosition = "center", wideCrop = false, compactMobile = false }: {
+export function SectionPageHeader({ title, image, imageAlt, sections, intro, titlePosition = "center", wideCrop = false }: {
   title: string;
   image: StaticImageData;
   imageAlt: string;
@@ -8,24 +8,21 @@ export function SectionPageHeader({ title, image, imageAlt, sections, intro, tit
   intro?: string;
   titlePosition?: "center" | "upper";
   wideCrop?: boolean;
-  compactMobile?: boolean;
 }) {
   return (
-    <header className={`text-center ${compactMobile ? "" : wideCrop ? "-mt-16 lg:mt-0" : "-mt-16"}`}>
+    <header className={`text-center ${wideCrop ? "" : "lg:-mt-16"}`}>
       <div className="relative isolate grid overflow-hidden bg-dusk-950">
         <Image
           src={image}
           alt={imageAlt}
           preload
-          sizes={compactMobile
-            ? "(min-width: 1024px) 100vw, 203vw"
-            : wideCrop ? "(min-width: 1024px) 100vw, max(100vw, 223.26svh, 1340px)" : "100vw"}
-          className={`col-start-1 row-start-1 block h-[100svh] min-h-[600px] w-full self-center ${wideCrop
-            ? "object-cover object-center lg:h-[calc(100svh-4rem)] lg:min-h-0"
-            : "object-cover object-[56%_38%]"} ${compactMobile ? "max-lg:h-[min(50svh,91vw)] max-lg:min-h-0 max-lg:object-[54%_center]" : ""}`}
+          sizes={wideCrop ? "(min-width: 1024px) 100vw, 203vw" : "(min-width: 1024px) 100vw, 162vw"}
+          className={`col-start-1 row-start-1 block h-[min(50svh,91vw)] w-full self-center object-cover object-[54%_center] ${wideCrop
+            ? "lg:h-[calc(100svh-4rem)] lg:object-center"
+            : "lg:h-[100svh] lg:min-h-[600px] lg:object-[56%_38%]"}`}
         />
         <div className={`relative col-start-1 row-start-1 flex min-w-0 flex-col self-start px-2 text-white sm:px-8 ${titlePosition === "upper"
-          ? "min-h-full justify-start bg-linear-to-b from-dusk-950/70 via-dusk-950/15 to-transparent pb-4 pt-[clamp(6rem,16svh,10rem)]"
+          ? "min-h-full justify-start bg-linear-to-b from-dusk-950/70 via-dusk-950/15 to-transparent pb-4 pt-5 lg:pt-[clamp(6rem,16svh,10rem)]"
           : "h-full max-h-[calc(100svh-4rem)] justify-center bg-[radial-gradient(ellipse_at_center,rgb(29_43_57_/_85%),transparent_76%)] py-4"}`}>
           <h1 className="font-serif text-4xl font-semibold leading-none [text-shadow:0_2px_12px_rgb(0_0_0_/_70%)] sm:text-6xl lg:text-8xl">{title}</h1>
           {sections && sections.length > 0 && <nav aria-label="On this page" className="mx-auto mt-3 grid w-full max-w-2xl grid-cols-4 gap-1 sm:mt-6 sm:gap-4">
