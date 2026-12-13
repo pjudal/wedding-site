@@ -111,11 +111,11 @@ export function Details() {
         <ProposalDivider />
       </section>
 
-      <section className="relative isolate -mt-1 overflow-hidden bg-dusk-900 px-5 pb-20 pt-24 text-cream sm:px-6 lg:px-[4vw] xl:px-[6vw] lg:pb-32 lg:pt-36">
+      <section className="relative isolate -mt-1 overflow-hidden bg-dusk-900 px-5 pb-20 pt-24 text-cream sm:px-6 lg:px-[4vw] xl:px-[6vw] lg:pb-24 lg:pt-24">
         <Image src={bulodBackdrop} alt="" fill sizes="100vw" className="-z-20 object-cover" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dusk-950/65" />
         <div aria-hidden="true" className="scrapbook-edge absolute inset-x-0 -top-1 h-9 bg-dusk-500 sm:h-13" />
-        <Reveal className="mx-auto grid max-w-[108rem] items-center gap-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.55fr)_minmax(0,0.6fr)] lg:gap-10">
+        <Reveal className="mx-auto grid max-w-[108rem] items-center gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,0.5fr)_minmax(0,0.55fr)] lg:gap-5 xl:gap-8">
           <div>
             <h2 className="font-sans text-xl font-medium leading-tight sm:text-3xl">
               <span className="inline-block rounded-md bg-dusk-300 px-3 py-1 text-dusk-950">{detailHeadings.venue}</span>
@@ -178,7 +178,7 @@ export function Details() {
             href={site.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mx-auto block w-full max-w-64 rounded-xl px-3 py-2 text-center text-butter-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-butter-200"
+            className="group mx-auto block w-full max-w-64 rounded-xl px-3 py-2 text-center lg:col-start-4 lg:row-start-1 text-butter-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-butter-200"
           >
             <span className="illustrated-link block">
               <svg aria-hidden="true" viewBox="0 0 160 112" className="mx-auto w-full max-w-52" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -188,14 +188,14 @@ export function Details() {
                 <path d="M107 43c-5-4-10-7-10-12 0-5 6-6 10-2 4-4 10-3 10 2 0 5-5 8-10 12Z" />
                 <path d="M134 10v12m-6-6h12M25 20v9m-4-4h9" />
               </svg>
-              <span className={`${handwriting.className} mt-1 block text-3xl sm:text-4xl group-hover:underline group-focus-visible:underline`}>Get directions</span>
+              <span className={`${handwriting.className} mt-1 block text-3xl sm:text-4xl lg:text-2xl xl:text-3xl group-hover:underline group-focus-visible:underline`}>Get directions</span>
             </span>
           </a>
           <video
             aria-label="Bulod venue video"
             autoPlay
             muted
-            className="mx-auto aspect-[9/16] w-full max-w-xs rounded-xl bg-dusk-950 lg:col-span-full"
+            className="mx-auto aspect-[9/16] w-full max-w-xs rounded-xl bg-dusk-950 lg:col-start-3 lg:row-start-1 lg:max-w-48"
             controls
             playsInline
             preload="metadata"

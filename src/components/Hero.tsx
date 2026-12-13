@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { site } from "@/content";
-import hero from "@/assets/hero.jpg";
+import hero from "@/assets/balloons-hero.webp";
 import { Countdown } from "./Countdown";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -23,16 +23,16 @@ export function Hero() {
         initial={{ scale: 1.1 }}
         animate={{ scale: 1 }}
         transition={{ duration: 2.6, ease }}
-        className="absolute inset-0"
+        className="absolute -top-[14%] -left-[7%] h-[114%] w-[114%] lg:-top-[12%] lg:-left-[14%]"
       >
         <Image
           src={hero}
-          alt={`${site.coupleA} and ${site.coupleB} at a canyon overlook`}
+          alt={`${site.coupleA} and ${site.coupleB} holding 3–2–1 balloons`}
           fill
           preload
           placeholder="blur"
-          sizes="100vw"
-          className="object-cover object-[56%_38%]"
+          sizes="114vw"
+          className="object-cover object-[59%_50%] lg:object-[50%_54%] lg:[@media(min-aspect-ratio:21/10)]:object-center"
         />
       </motion.div>
 
@@ -65,21 +65,10 @@ export function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.5, ease }}
-          className="mt-2 font-serif text-5xl font-medium leading-none text-dusk-950 sm:text-6xl xl:mt-[clamp(0.5rem,calc(25svh_-_10.5rem),5rem)] xl:text-[clamp(3.75rem,10svh,6rem)]"
+          className="relative top-[38px] mt-2 font-serif text-5xl lg:-top-6 font-medium leading-none text-dusk-950 sm:text-6xl xl:mt-[clamp(0.5rem,calc(25svh_-_10.5rem),5rem)] xl:text-[clamp(3.75rem,10svh,6rem)]"
         >
           {site.coupleA} <span className="font-normal italic text-dusk-500">&amp;</span> {site.coupleB}
         </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.9, ease }}
-          className="mt-2 font-serif text-2xl italic leading-tight text-dusk-900 sm:text-3xl xl:text-[clamp(1.875rem,4svh,2.25rem)]"
-        >
-          {site.heroDateLabel}
-          <span className="mx-2 not-italic text-butter-500">&#10022;</span>
-          {site.venueArea}
-        </motion.p>
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}

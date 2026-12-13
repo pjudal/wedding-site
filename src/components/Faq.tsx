@@ -1,13 +1,13 @@
+import canyonPhoto from "@/assets/hero.jpg";
+import { SectionPageHeader } from "./SectionPageHeader";
 import { faqs } from "@/content";
 import { Reveal } from "./Reveal";
 
 export function Faq({ title }: { title: string }) {
   return (
-    <section id="faq" className="px-4 py-20 md:py-28">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="mb-10 text-center font-serif text-5xl text-dusk-900 md:mb-14 md:text-7xl">
-          {title}
-        </h1>
+    <>
+      <SectionPageHeader title={title} image={canyonPhoto} imageAlt="PJ and Jedah at a canyon overlook" titlePosition="upper" />
+      <section id="faq" className="mx-auto max-w-3xl px-4 py-20 md:py-28">
         <Reveal>
           <div className="divide-y divide-dusk-100 rounded-3xl bg-white/70 px-6 ring-1 ring-dusk-100 md:px-8">
             {faqs.map((f) => (
@@ -28,7 +28,7 @@ export function Faq({ title }: { title: string }) {
             ))}
           </div>
         </Reveal>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

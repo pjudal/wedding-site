@@ -143,7 +143,7 @@ export const travelTips = [
   {
     mode: "bus" as const,
     title: "Taking the bus from Manila",
-    text: "Look for a Manila departure bound for San Fernando, La Union. Confirm the terminal, schedule, and drop-off with the bus operator, then arrange a ride from the drop-off to Bulod and share the venue pin with your driver.",
+    text: "Take a bus bound for San Fernando, La Union or Laoag/Vigan via the La Union route.\n\nGet off at Caba, La Union. Ask the conductor if the bus can drop you off in Caba town proper or near the resort's access road. Then, hire a tricycle to Bulod Beach Resort. It's best to give the driver the resort's name and location.",
     link: { href: site.mapsUrl, label: "Open the Bulod venue pin" },
   },
 ];

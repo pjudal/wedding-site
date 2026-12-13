@@ -1,11 +1,12 @@
 import Image, { type StaticImageData } from "next/image";
 
-export function SectionPageHeader({ title, image, imageAlt, sections, intro }: {
+export function SectionPageHeader({ title, image, imageAlt, sections, intro, titlePosition = "center" }: {
   title: string;
   image: StaticImageData;
   imageAlt: string;
-  sections: ReadonlyArray<{ id: string; label: string; icon: string }>;
+  sections?: ReadonlyArray<{ id: string; label: string; icon: string }>;
   intro?: string;
+  titlePosition?: "center" | "upper";
 }) {
   return (
     <header className="text-center">
@@ -17,9 +18,11 @@ export function SectionPageHeader({ title, image, imageAlt, sections, intro }: {
           sizes="100vw"
           className="col-start-1 row-start-1 block h-auto w-full self-center"
         />
-        <div className="relative col-start-1 row-start-1 flex h-full max-h-[calc(100svh-4rem)] min-w-0 flex-col justify-center self-start bg-[radial-gradient(ellipse_at_center,rgb(29_43_57_/_85%),transparent_76%)] px-2 py-4 text-white sm:px-8">
+        <div className={`relative col-start-1 row-start-1 flex min-w-0 flex-col self-start px-2 text-white sm:px-8 ${titlePosition === "upper"
+          ? "min-h-full justify-start bg-linear-to-b from-dusk-950/70 via-dusk-950/15 to-transparent pb-4 pt-[8%]"
+          : "h-full max-h-[calc(100svh-4rem)] justify-center bg-[radial-gradient(ellipse_at_center,rgb(29_43_57_/_85%),transparent_76%)] py-4"}`}>
           <h1 className="font-serif text-4xl font-semibold leading-none [text-shadow:0_2px_12px_rgb(0_0_0_/_70%)] sm:text-6xl lg:text-8xl">{title}</h1>
-          <nav aria-label="On this page" className="mx-auto mt-3 grid w-full max-w-2xl grid-cols-4 gap-1 sm:mt-6 sm:gap-4">
+          {sections && sections.length > 0 && <nav aria-label="On this page" className="mx-auto mt-3 grid w-full max-w-2xl grid-cols-4 gap-1 sm:mt-6 sm:gap-4">
             {sections.map(({ id, label, icon }) => (
               <a
                 key={id}
@@ -32,8 +35,8 @@ export function SectionPageHeader({ title, image, imageAlt, sections, intro }: {
                 <span>{label}</span>
               </a>
             ))}
-          </nav>
-          {intro && <p className="mx-auto mt-3 max-w-xl px-3 text-xs leading-snug sm:mt-5 sm:text-base">{intro}</p>}
+          </nav>}
+          {intro?.trim() && <p className="mx-auto mt-3 max-w-xl px-3 text-xs leading-snug whitespace-pre-line [text-shadow:0_1px_6px_#000] sm:mt-5 sm:text-base">{intro}</p>}
         </div>
       </div>
     </header>

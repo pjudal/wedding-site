@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 // The site soundtrack: plays once the welcome scene finishes ("We’re getting married!" rolls past), then keeps
-// playing while guests move between pages, because it lives in the root layout. One song after the other.
+// playing while guests move between pages, because it lives in the root layout. The playlist repeats in order.
 export const playlist = [
   { title: "A Face to Call Home", artist: "John Mayer", src: "/album-a-face-to-call-home.mp3" },
   { title: "Daylight", artist: "Taylor Swift", src: "/music-daylight.mp3" },
@@ -62,12 +62,7 @@ function player() {
     notify();
   });
   audio.addEventListener("ended", () => {
-    // Both songs done: rewind to the first one, paused, so the button can start them again.
-    if (track + 1 >= playlist.length) {
-      wantsPlayback = false;
-      load(0, false);
-    }
-    else load(track + 1, true);
+    if (wantsPlayback) load(track + 1, true);
   });
   // A missing or broken file skips to the next song instead of leaving the site silent.
   audio.addEventListener("error", () => {

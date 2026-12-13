@@ -44,7 +44,7 @@ export function Travel() {
                 </svg>
                 <h3 className="font-serif text-3xl leading-tight text-dusk-700">{title}</h3>
               </div>
-              <p className="mt-2 leading-relaxed text-dusk-700">{text}</p>
+              <p className="mt-2 whitespace-pre-line leading-relaxed text-dusk-700">{text}</p>
               <a href={link.href} className="mt-4 inline-block text-sm font-semibold text-dusk-700 underline underline-offset-4">
                 {link.label}
               </a>
