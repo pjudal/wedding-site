@@ -14,6 +14,11 @@ import { Reveal } from "./Reveal";
 import { SchedulePreview } from "./SchedulePreview";
 import { ProposalDivider } from "./ProposalDivider";
 
+const bulodPrintPadding = {
+  padding: "clamp(0.2rem, 0.45vw, 0.45rem)",
+  paddingBottom: "clamp(0.5rem, 1vw, 1rem)",
+};
+
 const handwriting = Caveat({ subsets: ["latin"], weight: "600" });
 
 const googleCalendarUrl = new URL("https://calendar.google.com/calendar/render");
@@ -140,7 +145,7 @@ export function Details() {
           </div>
 
           <figure className="mx-auto grid w-full max-w-3xl grid-cols-2 items-start gap-3 px-2 sm:grid-cols-4 sm:gap-4 sm:max-lg:max-w-none sm:max-lg:px-1">
-            <div className="scrapbook-print -rotate-5">
+            <div style={bulodPrintPadding} className="scrapbook-print -rotate-5">
               <Image
                 src={bulodEntrance}
                 alt="Sunlight on the Bulod entrance sign beside the pool"
@@ -148,7 +153,7 @@ export function Details() {
                 className="aspect-[4/5] w-full object-cover"
               />
             </div>
-            <div className="scrapbook-print mt-9 rotate-5 sm:mt-14">
+            <div style={bulodPrintPadding} className="scrapbook-print mt-9 rotate-5 sm:mt-14">
               <Image
                 src={bulodPool}
                 alt="Bulod’s pool and guest rooms overlooking the sea"
@@ -156,7 +161,7 @@ export function Details() {
                 className="aspect-[4/5] w-full object-cover"
               />
             </div>
-            <div className="scrapbook-print mt-3 -rotate-3">
+            <div style={bulodPrintPadding} className="scrapbook-print mt-3 -rotate-3">
               <Image
                 src={bulodVenueCourtyard}
                 alt="Outdoor seating beneath a large tree in Bulod’s courtyard"
@@ -164,7 +169,7 @@ export function Details() {
                 className="aspect-[4/5] w-full object-cover"
               />
             </div>
-            <div className="scrapbook-print mt-9 rotate-3 sm:mt-12">
+            <div style={bulodPrintPadding} className="scrapbook-print mt-9 rotate-3 sm:mt-12">
               <Image
                 src={bulodVenuePoolside}
                 alt="Bulod’s pool beside lounge chairs and guest rooms"

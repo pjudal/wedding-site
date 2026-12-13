@@ -113,7 +113,7 @@ export default async function WeddingPage({ params }: PageProps<"/[section]">) {
 
   if (section === "our-story") {
     return (
-      <main className="min-h-[70svh] bg-cream pt-16">
+      <main className="min-h-[70svh] bg-butter-200 pt-16">
         <Suspense fallback={<SectionPageHeader {...firstsBanner} />}>
           <PublishedFirsts />
         </Suspense>

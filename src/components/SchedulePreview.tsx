@@ -12,7 +12,7 @@ const weekend = [
   {
     day: "Sunday · March 21",
     events: [
-      { label: "Welcome brunch", time: "10:00 AM", icon: timelineIcons.brunch },
+      { label: "Love at First Brunch", time: "10:00 AM", icon: timelineIcons.brunch },
       { label: "Ceremony", time: site.ceremonyTimeLabel, icon: timelineIcons.ceremony },
       { label: "Toast", time: "5:30 PM", icon: timelineIcons.toast },
       { label: "Dinner", time: "8:00 PM", icon: timelineIcons.dinner },
