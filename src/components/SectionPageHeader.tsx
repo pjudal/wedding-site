@@ -1,6 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 
-export function SectionPageHeader({ title, image, imageAlt, sections, intro, titlePosition = "center", wideCrop = false }: {
+export function SectionPageHeader({ title, image, imageAlt, sections, intro, titlePosition = "center", wideCrop = false, compactMobile = false }: {
   title: string;
   image: StaticImageData;
   imageAlt: string;
@@ -8,18 +8,21 @@ export function SectionPageHeader({ title, image, imageAlt, sections, intro, tit
   intro?: string;
   titlePosition?: "center" | "upper";
   wideCrop?: boolean;
+  compactMobile?: boolean;
 }) {
   return (
-    <header className={wideCrop ? "-mt-16 text-center lg:mt-0" : "-mt-16 text-center"}>
+    <header className={`text-center ${compactMobile ? "" : wideCrop ? "-mt-16 lg:mt-0" : "-mt-16"}`}>
       <div className="relative isolate grid overflow-hidden bg-dusk-950">
         <Image
           src={image}
           alt={imageAlt}
           preload
-          sizes={wideCrop ? "(min-width: 1024px) 100vw, max(100vw, 223.26svh, 1340px)" : "100vw"}
+          sizes={compactMobile
+            ? "(min-width: 1024px) 100vw, 203vw"
+            : wideCrop ? "(min-width: 1024px) 100vw, max(100vw, 223.26svh, 1340px)" : "100vw"}
           className={`col-start-1 row-start-1 block h-[100svh] min-h-[600px] w-full self-center ${wideCrop
             ? "object-cover object-center lg:h-[calc(100svh-4rem)] lg:min-h-0"
-            : "object-cover object-[56%_38%]"}`}
+            : "object-cover object-[56%_38%]"} ${compactMobile ? "max-lg:h-[min(50svh,91vw)] max-lg:min-h-0 max-lg:object-[54%_center]" : ""}`}
         />
         <div className={`relative col-start-1 row-start-1 flex min-w-0 flex-col self-start px-2 text-white sm:px-8 ${titlePosition === "upper"
           ? "min-h-full justify-start bg-linear-to-b from-dusk-950/70 via-dusk-950/15 to-transparent pb-4 pt-[clamp(6rem,16svh,10rem)]"
