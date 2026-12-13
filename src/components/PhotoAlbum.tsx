@@ -1101,6 +1101,11 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                   <div className="pointer-events-auto">
                     <AlbumArrow direction="previous" disabled={busy || first === firstInside} onClick={() => turn(-1)} />
                   </div>
+                  {!admin && !fullscreen && (
+                    <button type="button" disabled={busy} className="min-h-11 px-2 text-center text-sm font-semibold text-dusk-900 underline underline-offset-4 lg:hidden" onClick={() => void enterAlbumFullscreen()}>
+                      View in Fullscreen
+                    </button>
+                  )}
                   <div className="pointer-events-auto">
                     <AlbumArrow direction="next" disabled={busy || first + visiblePages.length >= pages.length} onClick={() => turn(1)} />
                   </div>
@@ -1110,9 +1115,9 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
             <div className={`text-center ${fullscreen ? "mt-1 flex flex-wrap items-center justify-center gap-x-4" : "mt-4"}`}>
               <p aria-live="polite" className="text-center font-serif text-xl text-dusk-900">{visiblePages.length > 1 ? `Pages ${first + 1}–${first + visiblePages.length}` : `Page ${first + 1}`} of {pages.length}</p>
               <div className="flex justify-center gap-4">
-                {!admin && (
-                  <button type="button" disabled={busy} className={`min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4 ${fullscreen ? "" : "lg:hidden"}`} onClick={() => fullscreen ? exitAlbumFullscreen() : void enterAlbumFullscreen()}>
-                    {fullscreen ? "Exit fullscreen" : "View in Fullscreen"}
+                {!admin && fullscreen && (
+                  <button type="button" disabled={busy} className="min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4" onClick={exitAlbumFullscreen}>
+                    Exit fullscreen
                   </button>
                 )}
                 <button type="button" disabled={busy} className="min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4" onClick={() => {
