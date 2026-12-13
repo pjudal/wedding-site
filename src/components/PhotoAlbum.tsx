@@ -684,6 +684,16 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     setOpened(next > 0 || !cover);
   }
 
+  function deletePage() {
+    if (busy || pages.length <= 1) return;
+    if (!window.confirm(`Delete page ${index + 1} and its photo placements from the draft?`)) return;
+    const remaining = pages.filter((_, offset) => offset !== index);
+    const next = Math.min(index, remaining.length - 1);
+    setPages(remaining);
+    setIndex(next);
+    setOpened(next > 0 || remaining[0].layout !== "cover");
+  }
+
   function openAlbum() {
     setIndex(firstInside);
     setOpening(false);
@@ -1149,6 +1159,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
               setIndex(pages.length);
               setOpened(true);
             }}>+ Add page</button>
+            <button type="button" disabled={busy || pages.length <= 1} className="min-h-11 px-2 font-semibold text-red-800 underline disabled:opacity-40" onClick={deletePage}>Delete page</button>
           </div>
         )}
         {editing && page.layout === "cover" && (

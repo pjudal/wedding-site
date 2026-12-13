@@ -11,23 +11,24 @@ export const playlist = [
 ];
 
 // No music on the standalone photo pages (QR upload, gallery, projector, photo tools) or the admin pages.
-const QUIET = ["/share", "/gallery", "/live", "/photo-admin", "/photo-cards", "/admin", "/rsvp-admin", "/album-admin"];
+const QUIET = ["/share", "/gallery", "/live", "/photo-admin", "/photo-cards", "/admin", "/rsvp-admin", "/album-admin", "/firsts-admin"];
 
 // Where the music was, so a full page reload (for example right after a new version of the site goes live) can pick
-// up at the same song and second. Browsers won't start sound by themselves after a reload, so it waits for a tap.
+// up at the same song and second, with a gesture fallback when autoplay is blocked.
 const positionKey = "site-music-position";
 
 let audio: HTMLAudioElement | null = null;
 let track = 0;
 let started = false;
 let pendingSeek = 0;
+let wantsPlayback = true;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
 function remember() {
   if (!audio) return;
   try {
-    sessionStorage.setItem(positionKey, JSON.stringify({ track, time: audio.currentTime }));
+    sessionStorage.setItem(positionKey, JSON.stringify({ track, time: pendingSeek || audio.currentTime, playing: wantsPlayback }));
   } catch {
     // Only matters after a reload.
   }
@@ -43,6 +44,7 @@ function player() {
       track = saved.track;
       pendingSeek = saved.time;
       started = true;
+      wantsPlayback = saved.playing !== false;
       // Load just enough to show the song length on the progress bar.
       audio.preload = "metadata";
     }
@@ -61,7 +63,10 @@ function player() {
   });
   audio.addEventListener("ended", () => {
     // Both songs done: rewind to the first one, paused, so the button can start them again.
-    if (track + 1 >= playlist.length) load(0, false);
+    if (track + 1 >= playlist.length) {
+      wantsPlayback = false;
+      load(0, false);
+    }
     else load(track + 1, true);
   });
   // A missing or broken file skips to the next song instead of leaving the site silent.
@@ -102,6 +107,7 @@ export function startSiteMusic() {
   const element = player();
   if (!element || started) return;
   started = true;
+  wantsPlayback = true;
   element.currentTime = 0;
   void element.play().catch(() => {
     // Autoplay blocked: the music button still lets guests start it.
@@ -113,7 +119,9 @@ function togglePlay() {
   const element = player();
   if (!element) return;
   started = true;
-  if (element.paused) void element.play().catch(() => {});
+  wantsPlayback = element.paused;
+  remember();
+  if (wantsPlayback) void element.play().catch(() => {});
   else element.pause();
 }
 
@@ -169,16 +177,39 @@ export function SiteMusic() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
-  // Restore where the music was before a reload, so the button shows the right song and progress.
   useEffect(() => {
-    player();
+    if (quiet) {
+      audio?.pause();
+      return;
+    }
+    const element = player();
+    if (!element) return;
     notify();
-  }, []);
 
-  // Leaving for a quiet page (for example the photo admin) stops the music.
-  useEffect(() => {
-    if (quiet) audio?.pause();
-  }, [quiet]);
+    const resume = (event?: Event) => {
+      if (!wantsPlayback || !element.paused || (event?.target instanceof Node && box.current?.contains(event.target))) return;
+      if (pathname === "/") {
+        try {
+          if (sessionStorage.getItem("wedding-welcome-completed") !== "yes") return;
+        } catch {
+          if (!started) return;
+        }
+        if (document.querySelector(".welcome-dialog[open]")) return;
+      }
+      started = true;
+      void element.play().catch(() => notify());
+    };
+
+    resume();
+    document.addEventListener("click", resume);
+    document.addEventListener("keydown", resume);
+    window.addEventListener("pagehide", remember);
+    return () => {
+      document.removeEventListener("click", resume);
+      document.removeEventListener("keydown", resume);
+      window.removeEventListener("pagehide", remember);
+    };
+  }, [pathname, quiet]);
 
   useEffect(() => {
     if (!open) return;
