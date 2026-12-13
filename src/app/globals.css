@@ -165,18 +165,18 @@ body:has(dialog[open]) {
 
 @media (prefers-reduced-motion: no-preference) {
   .proposal-donuts {
-    animation: proposal-offer 7s ease-in-out infinite;
+    animation: proposal-offer 6s ease-in-out infinite;
   }
 
   .proposal-dots {
     transform-box: fill-box;
-    animation: proposal-dot-trail 7s steps(11, end) infinite;
+    animation: proposal-dot-trail 6s steps(11, end) infinite;
   }
 
   .proposal-ring {
     transform-box: fill-box;
     transform-origin: center bottom;
-    animation: proposal-ring-pop 7s ease-out infinite;
+    animation: proposal-ring-pop 6s ease-out infinite;
   }
 }
 
