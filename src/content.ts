@@ -23,7 +23,6 @@ export const site = {
 
   // TODO: confirm payment instructions.
   nightBeforePrice: "₱2,000 per person",
-  nightBeforeDeadlineLabel: "January 10, 2027",
   nightBeforeLabel: "Saturday, March 20",
 
   ceremonyTimeLabel: "4:30 PM",
@@ -57,7 +56,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Where will I stay?",
-    a: `Rooms are at Bulod, and we’ll give you your room assignment when you arrive. We cover your stay on the wedding day. To stay the night before (${site.nightBeforeLabel}) for ${site.nightBeforePrice}, please confirm in your RSVP by ${site.nightBeforeDeadlineLabel}.`,
+    a: `Rooms are at Bulod, and we’ll give you your room assignment when you arrive. We cover your stay on the wedding day. To stay the night before (${site.nightBeforeLabel}) for ${site.nightBeforePrice}, please confirm in your RSVP by ${site.rsvpDeadlineLabel}.`,
   },
   {
     q: "What should I wear?",

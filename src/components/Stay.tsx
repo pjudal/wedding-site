@@ -34,7 +34,7 @@ export function Stay() {
                 Want to make a weekend of it? Stay the night of {site.nightBeforeLabel} for{" "}
                 <strong className="font-semibold text-butter-200">{site.nightBeforePrice}</strong>. Please{" "}
                 <Link href="/rsvp" className="font-semibold text-cream underline underline-offset-4">confirm in your RSVP</Link>
-                {" "}by <strong className="font-semibold text-butter-200">{site.nightBeforeDeadlineLabel}</strong>.
+                {" "}by <strong className="font-semibold text-butter-200">{site.rsvpDeadlineLabel}</strong>.
               </p>
             </div>
           </Reveal>
