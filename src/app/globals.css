@@ -425,3 +425,16 @@ body:has(dialog[open]) {
   max-width: calc(100% - 16 * var(--album-unit));
   padding: calc(2 * var(--album-unit)) calc(6 * var(--album-unit));
 }
+
+.album-sideways-view {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 100dvh;
+  height: 100dvw;
+  padding: .5rem .75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  transform: rotate(90deg);
+  transform-origin: top left;
+}

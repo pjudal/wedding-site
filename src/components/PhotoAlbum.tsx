@@ -637,7 +637,8 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   const importInput = useRef<HTMLInputElement>(null);
   const desktopSpread = useSyncExternalStore(subscribeToSpread, () => window.matchMedia(spreadQuery).matches, () => false);
   const landscape = useSyncExternalStore(subscribeToLandscape, () => window.matchMedia("(orientation: landscape)").matches, () => false);
-  const isSpread = desktopSpread || (fullscreen && landscape);
+  const sidewaysFullscreen = fullscreen && !landscape;
+  const isSpread = desktopSpread || fullscreen;
   const page = pages[Math.min(index, pages.length - 1)];
   const portraitBackTurn = !isSpread && flip?.delta === -1;
   const cover = pages[0].layout === "cover" ? pages[0] : undefined;
@@ -698,13 +699,16 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
 
   function startPageDrag(event: PointerEvent<HTMLDivElement>) {
     if (editing || busy || pageDrag.current || !event.isPrimary || event.button !== 0) return;
-    const { left, width } = event.currentTarget.getBoundingClientRect();
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const width = sidewaysFullscreen ? bounds.height : bounds.width;
+    const left = sidewaysFullscreen ? bounds.top : bounds.left;
+    const x = sidewaysFullscreen ? event.clientY : event.clientX;
     pageDrag.current = {
       pointer: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
+      x,
+      y: sidewaysFullscreen ? event.clientX : event.clientY,
       width: isSpread ? width / 2 : width,
-      delta: isSpread ? (event.clientX < left + width / 2 ? -1 : 1) : undefined,
+      delta: isSpread ? (x < left + width / 2 ? -1 : 1) : undefined,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -712,8 +716,9 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   function dragPage(event: PointerEvent<HTMLDivElement>) {
     const drag = pageDrag.current;
     if (!drag || drag.pointer !== event.pointerId) return;
-    const distance = event.clientX - drag.x;
-    if (!flip && (Math.abs(distance) < 8 || Math.abs(event.clientY - drag.y) > Math.abs(distance))) return;
+    const distance = (sidewaysFullscreen ? event.clientY : event.clientX) - drag.x;
+    const crossDistance = (sidewaysFullscreen ? event.clientX : event.clientY) - drag.y;
+    if (!flip && (Math.abs(distance) < 8 || Math.abs(crossDistance) > Math.abs(distance))) return;
     const delta = flip?.delta ?? drag.delta ?? (distance < 0 ? 1 : -1);
     const to = first + delta * (isSpread ? 2 : 1);
     if (to < firstInside || to >= pages.length || (!flip && distance * delta >= 0)) return;
@@ -728,10 +733,11 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     const drag = pageDrag.current;
     if (!drag || drag.pointer !== event.pointerId) return;
     pageDrag.current = null;
-    const distance = event.clientX - drag.x;
+    const distance = (sidewaysFullscreen ? event.clientY : event.clientX) - drag.x;
+    const crossDistance = (sidewaysFullscreen ? event.clientX : event.clientY) - drag.y;
     const delta = flip?.delta ?? drag.delta ?? (distance < 0 ? 1 : -1);
     const complete = !cancelled && -distance * delta >= drag.width * 0.22 &&
-      Math.abs(distance) > Math.abs(event.clientY - drag.y);
+      Math.abs(distance) > Math.abs(crossDistance);
     if (flip?.phase === "drag") {
       setFlip({ ...flip, angle: pageTurnAngle(isSpread, delta, complete ? 1 : 0), phase: complete ? "finish" : "return" });
     } else if (complete) {
@@ -944,291 +950,292 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   }
 
   return (
-    <section ref={albumSection} className={`${pocketHandwriting.variable} mx-auto w-full ${fullscreen ? "fixed inset-0 z-[100] h-dvh max-w-none overflow-auto overscroll-contain bg-cream px-3 py-2" : "max-w-[82rem]"}`} aria-label="Photo album">
-      {admin && <div className="mb-5 flex flex-wrap items-center justify-center gap-3 text-sm text-dusk-900">
-        <button type="button" onClick={() => setEditing(!editing)} className="rounded-full bg-butter-200 px-4 py-2 font-semibold">
-          {editing ? "Preview album" : "Edit album"}
-        </button>
-        {editing && <>
-          <button type="button" disabled={busy} onClick={() => void publishAlbum()} className="rounded-full bg-dusk-700 px-4 py-2 font-semibold text-white">Publish album</button>
-          <button type="button" onClick={saveDraft} className="underline underline-offset-4" disabled={busy}>Save draft</button>
-          <button type="button" onClick={() => importInput.current?.click()} className="underline underline-offset-4" disabled={busy}>Open draft</button>
-          <input ref={importInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
-            void openDraft(event.target.files?.[0]);
-            event.currentTarget.value = "";
-          }} />
-        </>}
-      </div>}
-      {admin && syncStatus === "locked" && <form className="mb-4 flex flex-wrap items-end justify-center gap-3 text-sm text-dusk-900" onSubmit={(event) => {
-        event.preventDefault();
-        if (keyInput) unlockSync();
-      }}>
-        <label className="grid gap-1">
-          Album draft key (asked once on each device)
-          <input type="password" value={keyInput} autoComplete="current-password" className="rounded-md border border-dusk-300 bg-white px-3 py-2" onChange={(event) => setKeyInput(event.target.value)} />
-        </label>
-        <button type="submit" disabled={!keyInput} className="min-h-10 rounded-full bg-butter-200 px-4 font-semibold disabled:opacity-50">Unlock syncing</button>
-      </form>}
-      {admin && <p role="status" className="mb-4 text-center text-sm text-dusk-700">
-        {syncStatus === "locked"
-          ? (keyTried ? "That key didn’t work. " : "") + "Edits are saved on this device and will sync to your other devices once unlocked."
-          : syncStatus === "offline"
-            ? draftStatus === "unavailable" || saveFailed
-              ? "Can’t reach the online draft, and this browser couldn’t save your edits. Use Save draft to keep a copy before refreshing."
-              : "Can’t reach the online draft right now. Edits are saved on this device and will sync when you’re back online."
-            : syncStatus === "starting"
-              ? "Checking for changes from your other devices…"
-              : syncStatus === "syncing" || !same(pages, syncedPages)
-                ? "Saving and syncing…"
-                : "All changes saved and synced to your other devices."}
-      </p>}
-      {admin && (syncNote || hasBackup) && <p className="mb-4 text-center text-sm text-dusk-700">
-        {syncNote}{syncNote && hasBackup && " "}
-        {hasBackup && <button type="button" className="underline underline-offset-4" onClick={() => void downloadBackup()}>Download this device’s older copy</button>}
-      </p>}
-      {publishNotice && <p role="status" className="mb-4 text-center text-sm text-dusk-700">{publishNotice}</p>}
-      {editing && <p className="mb-5 text-center text-sm text-dusk-700">Choose a layout and fill the pockets. Adding several photos fills empty pockets first, then creates more pages as needed.</p>}
-      {!opened ? (
-        <div className="mx-auto w-full max-w-[min(36rem,56svh)] [perspective:1200px]">
-          <motion.button
-            type="button"
-            aria-label="Open album"
-            disabled={busy || opening || firstInside >= pages.length || coverLoading}
-            aria-busy={coverLoading}
-            animate={opening ? { rotateY: -88, opacity: 0.25 } : { rotateY: 0, opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            whileHover={reducedMotion || opening ? undefined : { rotateY: -7 }}
-            onClick={() => {
-              if (reducedMotion) openAlbum();
-              else setOpening(true);
-            }}
-            onAnimationComplete={() => { if (opening) openAlbum(); }}
-            className="album-cover relative flex aspect-[3/4] w-full origin-left cursor-pointer flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
-          >
-            <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
-            <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
-              {cover?.photos[0] && (
-                <PocketImage key={photoDisplayUrl(cover.photos[0], true)} src={photoDisplayUrl(cover.photos[0], true)} alt="" eager onSettled={() => setCoverSettled(true)} style={photoFraming(cover.photos[0])} className="size-full object-contain p-1" />
-              )}
-              <PocketCaption photo={cover?.photos[0]} />
-            </span>
-            {cover?.caption && <span className="wrap-anywhere font-serif text-sm uppercase tracking-wider">{cover.caption}</span>}
-            {firstInside < pages.length && (coverLoading
-              ? <span className="text-sm font-semibold opacity-80">Loading the album…</span>
-              : <span className="text-sm font-semibold underline underline-offset-4">Open album →</span>)}
-          </motion.button>
-          {editing && cover && (
-            <label className="relative mx-auto mt-4 flex min-h-11 w-fit cursor-pointer items-center rounded-full bg-butter-200 px-4 text-sm font-semibold focus-within:outline-2">
-              {cover.photos[0] ? "Replace cover photo" : "Choose cover photo"}
-              <input type="file" accept={albumPhotoAccept} disabled={busy} className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
-                void pickPhotos(0, Array.from(event.target.files ?? []), 0);
+    <section ref={albumSection} className={`${pocketHandwriting.variable} mx-auto w-full ${fullscreen ? "fixed inset-0 z-[100] h-dvh max-w-none overflow-hidden bg-cream" : "max-w-[82rem]"}`} aria-label="Photo album">
+      <div className={sidewaysFullscreen ? "album-sideways-view" : fullscreen ? "h-full overflow-auto overscroll-contain px-3 py-2" : undefined}>
+        {admin && <div className="mb-5 flex flex-wrap items-center justify-center gap-3 text-sm text-dusk-900">
+          <button type="button" onClick={() => setEditing(!editing)} className="rounded-full bg-butter-200 px-4 py-2 font-semibold">
+            {editing ? "Preview album" : "Edit album"}
+          </button>
+          {editing && <>
+            <button type="button" disabled={busy} onClick={() => void publishAlbum()} className="rounded-full bg-dusk-700 px-4 py-2 font-semibold text-white">Publish album</button>
+            <button type="button" onClick={saveDraft} className="underline underline-offset-4" disabled={busy}>Save draft</button>
+            <button type="button" onClick={() => importInput.current?.click()} className="underline underline-offset-4" disabled={busy}>Open draft</button>
+            <input ref={importInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
+              void openDraft(event.target.files?.[0]);
+              event.currentTarget.value = "";
+            }} />
+          </>}
+        </div>}
+        {admin && syncStatus === "locked" && <form className="mb-4 flex flex-wrap items-end justify-center gap-3 text-sm text-dusk-900" onSubmit={(event) => {
+          event.preventDefault();
+          if (keyInput) unlockSync();
+        }}>
+          <label className="grid gap-1">
+            Album draft key (asked once on each device)
+            <input type="password" value={keyInput} autoComplete="current-password" className="rounded-md border border-dusk-300 bg-white px-3 py-2" onChange={(event) => setKeyInput(event.target.value)} />
+          </label>
+          <button type="submit" disabled={!keyInput} className="min-h-10 rounded-full bg-butter-200 px-4 font-semibold disabled:opacity-50">Unlock syncing</button>
+        </form>}
+        {admin && <p role="status" className="mb-4 text-center text-sm text-dusk-700">
+          {syncStatus === "locked"
+            ? (keyTried ? "That key didn’t work. " : "") + "Edits are saved on this device and will sync to your other devices once unlocked."
+            : syncStatus === "offline"
+              ? draftStatus === "unavailable" || saveFailed
+                ? "Can’t reach the online draft, and this browser couldn’t save your edits. Use Save draft to keep a copy before refreshing."
+                : "Can’t reach the online draft right now. Edits are saved on this device and will sync when you’re back online."
+              : syncStatus === "starting"
+                ? "Checking for changes from your other devices…"
+                : syncStatus === "syncing" || !same(pages, syncedPages)
+                  ? "Saving and syncing…"
+                  : "All changes saved and synced to your other devices."}
+        </p>}
+        {admin && (syncNote || hasBackup) && <p className="mb-4 text-center text-sm text-dusk-700">
+          {syncNote}{syncNote && hasBackup && " "}
+          {hasBackup && <button type="button" className="underline underline-offset-4" onClick={() => void downloadBackup()}>Download this device’s older copy</button>}
+        </p>}
+        {publishNotice && <p role="status" className="mb-4 text-center text-sm text-dusk-700">{publishNotice}</p>}
+        {editing && <p className="mb-5 text-center text-sm text-dusk-700">Choose a layout and fill the pockets. Adding several photos fills empty pockets first, then creates more pages as needed.</p>}
+        {!opened ? (
+          <div className="mx-auto w-full max-w-[min(36rem,56svh)] [perspective:1200px]">
+            <motion.button
+              type="button"
+              aria-label="Open album"
+              disabled={busy || opening || firstInside >= pages.length || coverLoading}
+              aria-busy={coverLoading}
+              animate={opening ? { rotateY: -88, opacity: 0.25 } : { rotateY: 0, opacity: 1 }}
+              transition={{ duration: 0.3 }}
+              whileHover={reducedMotion || opening ? undefined : { rotateY: -7 }}
+              onClick={() => {
+                if (reducedMotion) openAlbum();
+                else setOpening(true);
+              }}
+              onAnimationComplete={() => { if (opening) openAlbum(); }}
+              className="album-cover relative flex aspect-[3/4] w-full origin-left cursor-pointer flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
+            >
+              <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
+              <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
+                {cover?.photos[0] && (
+                  <PocketImage key={photoDisplayUrl(cover.photos[0], true)} src={photoDisplayUrl(cover.photos[0], true)} alt="" eager onSettled={() => setCoverSettled(true)} style={photoFraming(cover.photos[0])} className="size-full object-contain p-1" />
+                )}
+                <PocketCaption photo={cover?.photos[0]} />
+              </span>
+              {cover?.caption && <span className="wrap-anywhere font-serif text-sm uppercase tracking-wider">{cover.caption}</span>}
+              {firstInside < pages.length && (coverLoading
+                ? <span className="text-sm font-semibold opacity-80">Loading the album…</span>
+                : <span className="text-sm font-semibold underline underline-offset-4">Open album →</span>)}
+            </motion.button>
+            {editing && cover && (
+              <label className="relative mx-auto mt-4 flex min-h-11 w-fit cursor-pointer items-center rounded-full bg-butter-200 px-4 text-sm font-semibold focus-within:outline-2">
+                {cover.photos[0] ? "Replace cover photo" : "Choose cover photo"}
+                <input type="file" accept={albumPhotoAccept} disabled={busy} className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
+                  void pickPhotos(0, Array.from(event.target.files ?? []), 0);
+                  event.currentTarget.value = "";
+                }} />
+              </label>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className={`mx-auto w-full ${fullscreen ? "px-9" : "lg:px-18"}`}>
+              <div className={`relative mx-auto w-full ${fullscreen
+                ? `album-fit album-fit-spread ${sidewaysFullscreen ? "max-w-[min(82rem,calc(144dvw-6rem))]" : "max-w-[min(82rem,calc(144dvh-6rem))]"}`
+                : admin
+                ? (isSpread ? "max-w-[min(82rem,max(46rem,123svh))]" : "max-w-2xl")
+                : (isSpread ? "max-w-[clamp(24rem,calc(150svh-16.5rem),82rem)]" : "max-w-[clamp(14rem,calc(75svh-9rem),42rem)]")}`}>
+                <div className="album-board relative w-full rounded-sm border border-dusk-700 bg-dusk-500 p-2 shadow-xl [perspective:1600px] sm:p-3">
+                  <div
+                    className={`relative grid [perspective:1600px] ${isSpread ? "grid-cols-2" : "grid-cols-1"} ${editing ? "" : `${sidewaysFullscreen ? "touch-none" : "touch-pan-y"} select-none cursor-grab active:cursor-grabbing`}`}
+                    onPointerDown={startPageDrag}
+                    onPointerMove={dragPage}
+                    onPointerUp={(event) => endPageDrag(event)}
+                    onPointerCancel={(event) => endPageDrag(event, true)}
+                    onDragStart={(event) => { if (!editing) event.preventDefault(); }}
+                  >
+                    {isSpread ? (
+                      <>
+                        {renderPaper(flip?.delta === 1 ? flip.from : (flip?.to ?? first), true)}
+                        {renderPaper(flip?.delta === -1 ? flip.from + 1 : (flip?.to ?? first) + 1, false)}
+                      </>
+                    ) : renderPaper(portraitBackTurn ? first : (flip?.to ?? first), false)}
+                    <div aria-hidden="true" className={`album-binding ${isSpread ? "album-binding-center" : ""}`}>
+                      {binderRings.map(([top, height]) => (
+                        <svg key={top} viewBox={`0 ${top} 245 ${height}`} className="album-ring" style={{ top: `${(top + height / 2) / 13.5}%` }}>
+                          <image href="/album-binder.png" width="245" height="1350" />
+                        </svg>
+                      ))}
+                    </div>
+                    {flip && (
+                      <motion.div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-y-0 z-20 [transform-style:preserve-3d] ${isSpread ? "w-1/2" : "w-full"} ${isSpread && flip.delta === 1 ? "right-0 origin-left" : isSpread ? "left-0 origin-right" : "left-0 origin-left"}`}
+                        initial={{ rotateY: pageTurnAngle(isSpread, flip.delta, 0) }}
+                        animate={{ rotateY: flip.angle }}
+                        transition={{ duration: flip.phase === "drag" ? 0 : flip.phase === "return" ? 0.25 : 0.48, ease: [0.4, 0, 0.2, 1] }}
+                        onAnimationComplete={() => {
+                          if (flip.phase === "drag") return;
+                          if (flip.phase === "finish") setIndex(flip.to);
+                          setFlip(null);
+                        }}
+                      >
+                        <div className="absolute inset-0 [backface-visibility:hidden]">
+                          {renderPaper(portraitBackTurn ? flip.to : flip.from + (isSpread && flip.delta === 1 ? 1 : 0), isSpread && flip.delta === -1, false)}
+                        </div>
+                        {isSpread && <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                          {renderPaper(flip.to + (flip.delta === -1 ? 1 : 0), flip.delta === 1, false)}
+                        </div>}
+                      </motion.div>
+                    )}
+                  </div>
+                </div>
+                <div className={`flex items-center justify-between ${fullscreen ? "pointer-events-none absolute inset-y-0 -inset-x-10" : "mx-auto mt-4 max-w-2xl px-1 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:-inset-x-17 lg:mt-0 lg:max-w-none"}`}>
+                  <div className="pointer-events-auto">
+                    <AlbumArrow direction="previous" disabled={busy || first === firstInside} onClick={() => turn(-1)} />
+                  </div>
+                  <div className="pointer-events-auto">
+                    <AlbumArrow direction="next" disabled={busy || first + visiblePages.length >= pages.length} onClick={() => turn(1)} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className={`text-center ${fullscreen ? "mt-1 flex flex-wrap items-center justify-center gap-x-4" : "mt-4"}`}>
+              <p aria-live="polite" className="text-center font-serif text-xl text-dusk-900">{visiblePages.length > 1 ? `Pages ${first + 1}–${first + visiblePages.length}` : `Page ${first + 1}`} of {pages.length}</p>
+              <div className="flex justify-center gap-4">
+                {!admin && (
+                  <button type="button" disabled={busy} className={`min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4 ${fullscreen ? "" : "lg:hidden"}`} onClick={() => fullscreen ? exitAlbumFullscreen() : void enterAlbumFullscreen()}>
+                    {fullscreen ? "Exit fullscreen" : "View in Fullscreen"}
+                  </button>
+                )}
+                <button type="button" disabled={busy} className="min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4" onClick={() => {
+                  if (fullscreen) exitAlbumFullscreen();
+                  setIndex(0);
+                  setOpened(false);
+                }}>Close album</button>
+              </div>
+            </div>
+          </>
+        )}
+        {editing && (
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-dusk-900">
+            <label className="flex items-center gap-2 font-semibold">Editing page
+              <select value={index} disabled={busy} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
+                const next = Number(event.target.value);
+                setIndex(next);
+                setOpened(next > 0 || !cover);
+              }}>
+                {pages.map((_, offset) => <option key={offset} value={offset}>{offset + 1}</option>)}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 font-semibold">
+              Layout
+              <select value={page.layout} disabled={busy} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
+                const nextLayout = event.target.value as Layout;
+                if (index === 0 && nextLayout === "cover") setOpened(false);
+                setPages((current) => current.map((item, offset) => offset === index ? { ...item, layout: nextLayout } : item));
+              }}>
+                {Object.entries(layouts).map(([id, option]) => <option key={id} value={id}>{option.name}</option>)}
+              </select>
+            </label>
+            <label className="relative flex min-h-11 cursor-pointer items-center rounded-full bg-butter-200 px-4 font-semibold focus-within:outline-2">
+              Add photos
+              <input type="file" multiple accept={albumPhotoAccept} disabled={busy} aria-label="Add multiple photos" className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
+                void pickPhotos(index, Array.from(event.target.files ?? []));
                 event.currentTarget.value = "";
               }} />
             </label>
-          )}
-        </div>
-      ) : (
-        <>
-          <div className={`mx-auto w-full ${fullscreen ? "px-9" : "lg:px-18"}`}>
-            <div className={`relative mx-auto w-full ${fullscreen
-              ? (isSpread ? "album-fit album-fit-spread max-w-[min(82rem,calc(144dvh-6rem))]" : "album-fit max-w-[min(42rem,calc(72dvh-5rem))]")
-              : admin
-              ? (isSpread ? "max-w-[min(82rem,max(46rem,123svh))]" : "max-w-2xl")
-              : (isSpread ? "max-w-[clamp(24rem,calc(150svh-16.5rem),82rem)]" : "max-w-[clamp(14rem,calc(75svh-9rem),42rem)]")}`}>
-              <div className="album-board relative w-full rounded-sm border border-dusk-700 bg-dusk-500 p-2 shadow-xl [perspective:1600px] sm:p-3">
-                <div
-                  className={`relative grid [perspective:1600px] ${isSpread ? "grid-cols-2" : "grid-cols-1"} ${editing ? "" : "touch-pan-y select-none cursor-grab active:cursor-grabbing"}`}
-                  onPointerDown={startPageDrag}
-                  onPointerMove={dragPage}
-                  onPointerUp={(event) => endPageDrag(event)}
-                  onPointerCancel={(event) => endPageDrag(event, true)}
-                  onDragStart={(event) => { if (!editing) event.preventDefault(); }}
-                >
-                  {isSpread ? (
-                    <>
-                      {renderPaper(flip?.delta === 1 ? flip.from : (flip?.to ?? first), true)}
-                      {renderPaper(flip?.delta === -1 ? flip.from + 1 : (flip?.to ?? first) + 1, false)}
-                    </>
-                  ) : renderPaper(portraitBackTurn ? first : (flip?.to ?? first), false)}
-                  <div aria-hidden="true" className={`album-binding ${isSpread ? "album-binding-center" : ""}`}>
-                    {binderRings.map(([top, height]) => (
-                      <svg key={top} viewBox={`0 ${top} 245 ${height}`} className="album-ring" style={{ top: `${(top + height / 2) / 13.5}%` }}>
-                        <image href="/album-binder.png" width="245" height="1350" />
-                      </svg>
-                    ))}
-                  </div>
-                  {flip && (
-                    <motion.div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-0 z-20 [transform-style:preserve-3d] ${isSpread ? "w-1/2" : "w-full"} ${isSpread && flip.delta === 1 ? "right-0 origin-left" : isSpread ? "left-0 origin-right" : "left-0 origin-left"}`}
-                      initial={{ rotateY: pageTurnAngle(isSpread, flip.delta, 0) }}
-                      animate={{ rotateY: flip.angle }}
-                      transition={{ duration: flip.phase === "drag" ? 0 : flip.phase === "return" ? 0.25 : 0.48, ease: [0.4, 0, 0.2, 1] }}
-                      onAnimationComplete={() => {
-                        if (flip.phase === "drag") return;
-                        if (flip.phase === "finish") setIndex(flip.to);
-                        setFlip(null);
-                      }}
-                    >
-                      <div className="absolute inset-0 [backface-visibility:hidden]">
-                        {renderPaper(portraitBackTurn ? flip.to : flip.from + (isSpread && flip.delta === 1 ? 1 : 0), isSpread && flip.delta === -1, false)}
-                      </div>
-                      {isSpread && <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                        {renderPaper(flip.to + (flip.delta === -1 ? 1 : 0), flip.delta === 1, false)}
-                      </div>}
-                    </motion.div>
-                  )}
-                </div>
-              </div>
-              <div className={`flex items-center justify-between ${fullscreen ? "pointer-events-none absolute inset-y-0 -inset-x-10" : "mx-auto mt-4 max-w-2xl px-1 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:-inset-x-17 lg:mt-0 lg:max-w-none"}`}>
-                <div className="pointer-events-auto">
-                  <AlbumArrow direction="previous" disabled={busy || first === firstInside} onClick={() => turn(-1)} />
-                </div>
-                <div className="pointer-events-auto">
-                  <AlbumArrow direction="next" disabled={busy || first + visiblePages.length >= pages.length} onClick={() => turn(1)} />
-                </div>
-              </div>
-            </div>
+            <button type="button" disabled={busy || index === 0} className="min-h-11 px-2 underline disabled:opacity-40" onClick={() => movePage(-1)}>Move earlier</button>
+            <button type="button" disabled={busy || index === pages.length - 1} className="min-h-11 px-2 underline disabled:opacity-40" onClick={() => movePage(1)}>Move later</button>
+            <button type="button" disabled={busy} className="min-h-11 rounded-full bg-dusk-100 px-4 font-semibold" onClick={() => {
+              setPages((current) => [...current, { id: newPageId(), layout: "pair", photos: [] }]);
+              setIndex(pages.length);
+              setOpened(true);
+            }}>+ Add page</button>
           </div>
-          <div className={`text-center ${fullscreen && landscape ? "mt-1 flex flex-wrap items-center justify-center gap-x-4" : fullscreen ? "mt-1" : "mt-4"}`}>
-            {fullscreen && !landscape && <p className="text-sm text-dusk-700">Turn your phone sideways to see two pages.</p>}
-            <p aria-live="polite" className="text-center font-serif text-xl text-dusk-900">{visiblePages.length > 1 ? `Pages ${first + 1}–${first + visiblePages.length}` : `Page ${first + 1}`} of {pages.length}</p>
-            <div className="flex justify-center gap-4">
-              {!admin && (
-                <button type="button" disabled={busy} className={`min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4 ${fullscreen ? "" : "lg:hidden"}`} onClick={() => fullscreen ? exitAlbumFullscreen() : void enterAlbumFullscreen()}>
-                  {fullscreen ? "Exit fullscreen" : "View in Fullscreen"}
+        )}
+        {editing && page.layout === "cover" && (
+          <div className="mx-auto mt-4 grid max-w-lg gap-3 text-sm text-dusk-900 sm:grid-cols-2">
+            <label className="grid gap-1">Cover title
+              <textarea rows={2} maxLength={70} disabled={busy} value={page.title ?? ""} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
+                const title = event.target.value;
+                updatePage(index, (item) => ({ ...item, title }));
+              }} />
+            </label>
+            <label className="grid gap-1">Cover caption
+              <input maxLength={70} disabled={busy} value={page.caption ?? ""} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
+                const caption = event.target.value;
+                updatePage(index, (item) => ({ ...item, caption }));
+              }} />
+            </label>
+          </div>
+        )}
+        {editing && page.photos.slice(0, layouts[page.layout].pockets).some(Boolean) && (
+          <fieldset className="mx-auto mt-5 grid max-w-lg gap-3 text-sm text-dusk-900">
+            <legend className="mb-2 font-semibold">Photo framing and captions · page {index + 1}</legend>
+            {page.photos.slice(0, layouts[page.layout].pockets).map((photo, slot) => photo && (
+              <fieldset key={slot} className="grid gap-2 rounded-lg border border-dusk-300 px-3 pb-3">
+                <legend className="px-1 font-semibold">{page.layout === "cover" ? "Cover photo" : `Pocket ${slot + 1}`}</legend>
+                <button type="button" disabled={busy} onClick={() => void rotatePhoto(index, slot, photo)} className="justify-self-start rounded-full border border-dusk-300 px-3 py-1 font-semibold disabled:opacity-50">
+                  Rotate 90° clockwise
                 </button>
-              )}
-              <button type="button" disabled={busy} className="min-h-11 text-sm font-semibold text-dusk-900 underline underline-offset-4" onClick={() => {
-                if (fullscreen) exitAlbumFullscreen();
-                setIndex(0);
-                setOpened(false);
-              }}>Close album</button>
-            </div>
-          </div>
-        </>
-      )}
-      {editing && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-dusk-900">
-          <label className="flex items-center gap-2 font-semibold">Editing page
-            <select value={index} disabled={busy} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
-              const next = Number(event.target.value);
-              setIndex(next);
-              setOpened(next > 0 || !cover);
-            }}>
-              {pages.map((_, offset) => <option key={offset} value={offset}>{offset + 1}</option>)}
-            </select>
-          </label>
-          <label className="flex items-center gap-2 font-semibold">
-            Layout
-            <select value={page.layout} disabled={busy} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
-              const nextLayout = event.target.value as Layout;
-              if (index === 0 && nextLayout === "cover") setOpened(false);
-              setPages((current) => current.map((item, offset) => offset === index ? { ...item, layout: nextLayout } : item));
-            }}>
-              {Object.entries(layouts).map(([id, option]) => <option key={id} value={id}>{option.name}</option>)}
-            </select>
-          </label>
-          <label className="relative flex min-h-11 cursor-pointer items-center rounded-full bg-butter-200 px-4 font-semibold focus-within:outline-2">
-            Add photos
-            <input type="file" multiple accept={albumPhotoAccept} disabled={busy} aria-label="Add multiple photos" className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
-              void pickPhotos(index, Array.from(event.target.files ?? []));
-              event.currentTarget.value = "";
-            }} />
-          </label>
-          <button type="button" disabled={busy || index === 0} className="min-h-11 px-2 underline disabled:opacity-40" onClick={() => movePage(-1)}>Move earlier</button>
-          <button type="button" disabled={busy || index === pages.length - 1} className="min-h-11 px-2 underline disabled:opacity-40" onClick={() => movePage(1)}>Move later</button>
-          <button type="button" disabled={busy} className="min-h-11 rounded-full bg-dusk-100 px-4 font-semibold" onClick={() => {
-            setPages((current) => [...current, { id: newPageId(), layout: "pair", photos: [] }]);
-            setIndex(pages.length);
-            setOpened(true);
-          }}>+ Add page</button>
-        </div>
-      )}
-      {editing && page.layout === "cover" && (
-        <div className="mx-auto mt-4 grid max-w-lg gap-3 text-sm text-dusk-900 sm:grid-cols-2">
-          <label className="grid gap-1">Cover title
-            <textarea rows={2} maxLength={70} disabled={busy} value={page.title ?? ""} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
-              const title = event.target.value;
-              updatePage(index, (item) => ({ ...item, title }));
-            }} />
-          </label>
-          <label className="grid gap-1">Cover caption
-            <input maxLength={70} disabled={busy} value={page.caption ?? ""} className="rounded-md border border-dusk-300 bg-white p-2" onChange={(event) => {
-              const caption = event.target.value;
-              updatePage(index, (item) => ({ ...item, caption }));
-            }} />
-          </label>
-        </div>
-      )}
-      {editing && page.photos.slice(0, layouts[page.layout].pockets).some(Boolean) && (
-        <fieldset className="mx-auto mt-5 grid max-w-lg gap-3 text-sm text-dusk-900">
-          <legend className="mb-2 font-semibold">Photo framing and captions · page {index + 1}</legend>
-          {page.photos.slice(0, layouts[page.layout].pockets).map((photo, slot) => photo && (
-            <fieldset key={slot} className="grid gap-2 rounded-lg border border-dusk-300 px-3 pb-3">
-              <legend className="px-1 font-semibold">{page.layout === "cover" ? "Cover photo" : `Pocket ${slot + 1}`}</legend>
-              <button type="button" disabled={busy} onClick={() => void rotatePhoto(index, slot, photo)} className="justify-self-start rounded-full border border-dusk-300 px-3 py-1 font-semibold disabled:opacity-50">
-                Rotate 90° clockwise
-              </button>
-              {framingControls.map(({ key, label, min, max, step, initial }) => (
-                <label key={key} className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2">
-                  {label}
-                  <input type="range" min={min} max={max} step={step} disabled={busy} value={photo[key] ?? initial} className="min-w-0 accent-dusk-700" onChange={(event) => {
-                    const value = Number(event.target.value);
+                {framingControls.map(({ key, label, min, max, step, initial }) => (
+                  <label key={key} className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2">
+                    {label}
+                    <input type="range" min={min} max={max} step={step} disabled={busy} value={photo[key] ?? initial} className="min-w-0 accent-dusk-700" onChange={(event) => {
+                      const value = Number(event.target.value);
+                      updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
+                        position === slot && entry ? { ...entry, [key]: value } : entry) }));
+                    }} />
+                    <span className="text-right tabular-nums">{Math.round((photo[key] ?? initial) * (key === "zoom" ? 100 : 1))}%</span>
+                  </label>
+                ))}
+                <label className="mt-1 flex items-center gap-2">
+                  <input type="checkbox" checked={photo.showCaption ?? false} disabled={busy} className="accent-dusk-700" onChange={(event) => {
+                    const showCaption = event.target.checked;
                     updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
-                      position === slot && entry ? { ...entry, [key]: value } : entry) }));
+                      position === slot && entry ? { ...entry, showCaption } : entry) }));
                   }} />
-                  <span className="text-right tabular-nums">{Math.round((photo[key] ?? initial) * (key === "zoom" ? 100 : 1))}%</span>
+                  Show caption
                 </label>
-              ))}
-              <label className="mt-1 flex items-center gap-2">
-                <input type="checkbox" checked={photo.showCaption ?? false} disabled={busy} className="accent-dusk-700" onChange={(event) => {
-                  const showCaption = event.target.checked;
-                  updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
-                    position === slot && entry ? { ...entry, showCaption } : entry) }));
-                }} />
-                Show caption
-              </label>
-              {photo.showCaption && <>
-              <label className="grid gap-1">
-                Caption text
-                <textarea rows={2} maxLength={80} value={photo.caption ?? ""} disabled={busy} className="rounded-md border border-dusk-300 bg-white p-2 text-lg [font-family:var(--font-pocket-handwriting),cursive]" onChange={(event) => {
-                  const caption = event.target.value;
-                  updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
-                    position === slot && entry ? { ...entry, caption } : entry) }));
-                }} />
-              </label>
-              <label className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2">
-                Text size
-                <input type="range" min={60} max={160} step={5} value={photo.captionSize ?? 100} disabled={busy} className="min-w-0 accent-dusk-700" onChange={(event) => {
-                  const captionSize = Number(event.target.value);
-                  updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
-                    position === slot && entry ? { ...entry, captionSize } : entry) }));
-                }} />
-                <span className="text-right tabular-nums">{photo.captionSize ?? 100}%</span>
-              </label>
-              <label className="flex items-center gap-2">
-                Text color
-                <input type="color" value={photo.captionColor ?? defaultCaptionColor} disabled={busy} className="h-8 w-11 cursor-pointer rounded border border-dusk-300 bg-white p-0.5" onChange={(event) => {
-                  const captionColor = event.target.value;
-                  updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
-                    position === slot && entry ? { ...entry, captionColor } : entry) }));
-                }} />
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={photo.captionBackground !== false} disabled={busy} className="accent-dusk-700" onChange={(event) => {
-                  const captionBackground = event.target.checked;
-                  updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
-                    position === slot && entry ? { ...entry, captionBackground } : entry) }));
-                }} />
-                Show text background
-              </label>
-              </>}
-            </fieldset>
-          ))}
-        </fieldset>
-      )}
-      {error && <p role="alert" className="mt-4 text-center text-sm text-red-800">{error}</p>}
+                {photo.showCaption && <>
+                <label className="grid gap-1">
+                  Caption text
+                  <textarea rows={2} maxLength={80} value={photo.caption ?? ""} disabled={busy} className="rounded-md border border-dusk-300 bg-white p-2 text-lg [font-family:var(--font-pocket-handwriting),cursive]" onChange={(event) => {
+                    const caption = event.target.value;
+                    updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
+                      position === slot && entry ? { ...entry, caption } : entry) }));
+                  }} />
+                </label>
+                <label className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2">
+                  Text size
+                  <input type="range" min={60} max={160} step={5} value={photo.captionSize ?? 100} disabled={busy} className="min-w-0 accent-dusk-700" onChange={(event) => {
+                    const captionSize = Number(event.target.value);
+                    updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
+                      position === slot && entry ? { ...entry, captionSize } : entry) }));
+                  }} />
+                  <span className="text-right tabular-nums">{photo.captionSize ?? 100}%</span>
+                </label>
+                <label className="flex items-center gap-2">
+                  Text color
+                  <input type="color" value={photo.captionColor ?? defaultCaptionColor} disabled={busy} className="h-8 w-11 cursor-pointer rounded border border-dusk-300 bg-white p-0.5" onChange={(event) => {
+                    const captionColor = event.target.value;
+                    updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
+                      position === slot && entry ? { ...entry, captionColor } : entry) }));
+                  }} />
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={photo.captionBackground !== false} disabled={busy} className="accent-dusk-700" onChange={(event) => {
+                    const captionBackground = event.target.checked;
+                    updatePage(index, (item) => ({ ...item, photos: item.photos.map((entry, position) =>
+                      position === slot && entry ? { ...entry, captionBackground } : entry) }));
+                  }} />
+                  Show text background
+                </label>
+                </>}
+              </fieldset>
+            ))}
+          </fieldset>
+        )}
+        {error && <p role="alert" className="mt-4 text-center text-sm text-red-800">{error}</p>}
+      </div>
     </section>
   );
 }
