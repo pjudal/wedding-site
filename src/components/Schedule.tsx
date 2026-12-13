@@ -12,7 +12,7 @@ const eventIcons: Readonly<Record<string, string>> = {
   "Unplugged Ceremony": timelineIcons.ceremony,
   "Cocktail Hour": timelineIcons.toast,
   Program: timelineIcons.program,
-  Reception: timelineIcons.dinner,
+  Dinner: timelineIcons.dinner,
   "Welcome Dinner": timelineIcons.dinner,
   "Farewell Lunch": timelineIcons.farewell,
 };
@@ -30,11 +30,6 @@ export function Schedule() {
       <ol className="mt-8 grid gap-10 lg:grid-cols-3 lg:gap-8">
         {weddingTimeline.map(({ date, title, note, events }, index) => (
           <li key={date} className="grid min-w-0 content-start gap-y-4 lg:row-span-3 lg:grid-rows-subgrid">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-white">{date}</p>
-              <h3 className="mt-1 font-serif text-2xl font-semibold leading-tight text-white sm:text-3xl">{title}</h3>
-              {note && <p className="mt-2 leading-relaxed text-black">{note}</p>}
-            </div>
             <figure className="scrapbook-print relative self-start">
               <Image
                 src={index === 0 ? dayOnePhoto : index === 1 ? dayTwoPhoto : dayThreePhoto}
@@ -48,6 +43,11 @@ export function Schedule() {
                 </figcaption>
               )}
             </figure>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-white">{date}</p>
+              <h3 className="mt-1 font-serif text-2xl font-semibold leading-tight text-white sm:text-3xl">{title}</h3>
+              {note && <p className="mt-2 leading-relaxed text-black">{note}</p>}
+            </div>
             {events.length > 0 && (
               <ol className={events.length > 1
                 ? "relative mx-auto grid w-full max-w-md gap-6 self-start before:absolute before:inset-y-6 before:left-6 before:w-px before:bg-dusk-300 sm:before:left-1/2 sm:before:-translate-x-1/2"

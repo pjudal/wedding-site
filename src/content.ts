@@ -180,7 +180,7 @@ export const weddingTimeline = [
       { label: "Unplugged Ceremony", time: site.ceremonyTimeLabel },
       { label: "Cocktail Hour", time: "5:30 PM" },
       { label: "Program", time: "7:00 PM" },
-      { label: "Reception", time: "8:00 PM" },
+      { label: "Dinner", time: "8:00 PM" },
     ],
   },
   {
