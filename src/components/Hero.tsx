@@ -17,22 +17,15 @@ export function Hero() {
 
   return (
     <section id="top" tabIndex={-1} ref={ref} className="relative h-[100svh] min-h-[600px] overflow-hidden bg-dusk-100">
-      {/* Background photo: slow settle-in zoom + gentle parallax on scroll */}
-      <motion.div
-        style={{ y }}
-        initial={{ scale: 1.1 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 2.6, ease }}
-        className="absolute -top-[14%] -left-[7%] h-[114%] w-[114%] lg:-top-[12%] lg:-left-[14%]"
-      >
+      <motion.div style={{ y }} className="absolute inset-0">
         <Image
           src={hero}
           alt={`${site.coupleA} and ${site.coupleB} holding 3–2–1 balloons`}
           fill
           preload
-          placeholder="blur"
-          sizes="114vw"
-          className="object-cover object-[59%_50%] lg:object-[50%_54%] lg:[@media(min-aspect-ratio:21/10)]:object-center"
+          quality={90}
+          sizes="max(100vw, 150svh, 900px)"
+          className="object-cover object-center"
         />
       </motion.div>
 
