@@ -17,6 +17,7 @@ export function WeddingDetails() {
       <SectionPageHeader
         title={weddingPages["wedding-details"].title}
         image={heroPhoto}
+        wideCrop
         imageAlt="PJ and Jedah together under autumn trees with a bouquet of white roses"
         sections={sections}
       />

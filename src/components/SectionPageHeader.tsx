@@ -1,22 +1,28 @@
 import Image, { type StaticImageData } from "next/image";
 
-export function SectionPageHeader({ title, image, imageAlt, sections, intro, titlePosition = "center" }: {
+export function SectionPageHeader({ title, image, imageAlt, sections, intro, titlePosition = "center", wideCrop = false }: {
   title: string;
   image: StaticImageData;
   imageAlt: string;
   sections?: ReadonlyArray<{ id: string; label: string; icon: string }>;
   intro?: string;
   titlePosition?: "center" | "upper";
+  wideCrop?: boolean;
 }) {
   return (
-    <header className="-mt-16 text-center">
-      <div className="grid bg-dusk-950">
+    <header className={wideCrop ? "-mt-16 text-center lg:mt-0" : "-mt-16 text-center"}>
+      <div className="relative isolate grid overflow-hidden bg-dusk-950">
+        {wideCrop && (
+          <Image src={image} alt="" fill sizes="100vw" className="-z-10 scale-110 object-cover opacity-45 blur-2xl lg:hidden" />
+        )}
         <Image
           src={image}
           alt={imageAlt}
           preload
           sizes="100vw"
-          className="col-start-1 row-start-1 block h-[100svh] min-h-[600px] w-full self-center object-cover object-[56%_38%]"
+          className={`col-start-1 row-start-1 block h-[100svh] min-h-[600px] w-full self-center ${wideCrop
+            ? "object-contain lg:h-[calc(100svh-4rem)] lg:min-h-0 lg:object-cover"
+            : "object-cover object-[56%_38%]"}`}
         />
         <div className={`relative col-start-1 row-start-1 flex min-w-0 flex-col self-start px-2 text-white sm:px-8 ${titlePosition === "upper"
           ? "min-h-full justify-start bg-linear-to-b from-dusk-950/70 via-dusk-950/15 to-transparent pb-4 pt-[clamp(6rem,16svh,10rem)]"

@@ -24,6 +24,7 @@ export function Travel() {
       <SectionPageHeader
         title={weddingPages.travel.title}
         image={heroPhoto}
+        wideCrop
         imageAlt="PJ and Jedah hold hands under autumn trees, with Jedah carrying a bouquet"
         sections={travelSections}
         intro={weddingPages.travel.intro}
