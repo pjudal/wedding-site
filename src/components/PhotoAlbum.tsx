@@ -1027,7 +1027,6 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
               onPointerDown={(event) => {
                 if (!event.isPrimary || event.button !== 0) return;
                 ignoreCoverClick.current = false;
-                if (event.pointerType === "mouse") return;
                 coverSwipe.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
                 event.currentTarget.setPointerCapture(event.pointerId);
               }}
@@ -1037,17 +1036,19 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                 coverSwipe.current = null;
                 const horizontal = swipe.x - event.clientX;
                 const vertical = Math.abs(swipe.y - event.clientY);
-                if (Math.abs(horizontal) < 48 || Math.abs(horizontal) <= vertical) return;
+                const threshold = Math.min(48, event.currentTarget.offsetWidth * 0.16);
+                if (Math.abs(horizontal) < threshold || Math.abs(horizontal) <= vertical) return;
                 ignoreCoverClick.current = true;
                 if (horizontal > 0) beginOpeningAlbum();
               }}
               onLostPointerCapture={() => { coverSwipe.current = null; }}
+              onDragStart={(event) => event.preventDefault()}
               onClick={(event) => {
                 if (ignoreCoverClick.current && event.detail !== 0) return;
                 beginOpeningAlbum();
               }}
               onAnimationComplete={() => { if (opening) openAlbum(); }}
-              className="album-cover relative flex aspect-[3/4] touch-pan-y w-full origin-left cursor-pointer flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
+              className="album-cover relative flex aspect-[3/4] touch-pan-y w-full origin-left cursor-pointer select-none flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
             >
               <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
               <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
