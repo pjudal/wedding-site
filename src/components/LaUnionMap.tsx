@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import terrain from "@/assets/la-union-terrain.webp";
 import alpas from "@/assets/la-union-alpas.webp";
@@ -62,6 +65,8 @@ function MapPin({ venue }: { venue: boolean }) {
 }
 
 export function LaUnionMap() {
+  const [selectedPlace, setSelectedPlace] = useState<string | null>(null);
+
   return (
     <figure className="mx-auto mt-10 max-w-5xl">
       <h3 className="mx-auto w-full max-w-lg border border-[#46694d] bg-[#142a20] px-4 py-3 font-mono text-sm font-semibold text-[#b9eca7] sm:text-base lg:w-1/2">
@@ -96,6 +101,13 @@ export function LaUnionMap() {
                 <a
                   href={`#la-union-${id}`}
                   aria-label={`View ${name} details`}
+                  aria-current={selectedPlace === id ? "location" : undefined}
+                  onClick={(event) => {
+                    if (!window.matchMedia("(min-width: 64rem)").matches ||
+                        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    setSelectedPlace(id);
+                  }}
                   style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
                   className="absolute z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md hover:scale-110 focus-visible:outline-2 focus-visible:outline-dusk-950"
                 >
@@ -114,7 +126,7 @@ export function LaUnionMap() {
                 id={`la-union-${place.id}`}
                 tabIndex={-1}
                 style={{ top: `${place.pin.y}%` }}
-                className={`scroll-mt-24 bg-cream p-2 shadow-sm lg:p-1.5 target:ring-2 target:ring-butter-400 focus-visible:outline-2 focus-visible:outline-dusk-700 lg:absolute lg:w-[calc(25%_-_1rem)] lg:-translate-y-1/2 ${place.side === "left" ? "lg:left-0" : "lg:right-0"}`}
+                className={`scroll-mt-24 bg-cream p-2 shadow-sm lg:p-1.5 target:ring-2 target:ring-butter-400 focus-visible:outline-2 focus-visible:outline-dusk-700 lg:absolute lg:w-[calc(25%_-_1rem)] lg:-translate-y-1/2 ${place.side === "left" ? "lg:left-0" : "lg:right-0"} ${selectedPlace === place.id ? "lg:ring-2 lg:ring-butter-400 lg:shadow-[0_0_18px_#ebc94f]" : ""}`}
               >
                 <div className="flex items-start gap-2 lg:gap-1.5">
                   <Image src={photo.image} alt={photo.alt} sizes="(min-width: 1024px) 64px, 48px" className="aspect-square w-12 shrink-0 object-cover lg:w-16" />

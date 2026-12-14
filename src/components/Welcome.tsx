@@ -19,6 +19,7 @@ export function Welcome() {
   const surfer = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drag = useRef<{ id: number; startX: number; startPosition: number } | null>(null);
+  const [loading, setLoading] = useState(true);
   const [position, setPosition] = useState(start);
   const [arrived, setArrived] = useState(false);
   const [gettingAway, setGettingAway] = useState(false);
@@ -51,11 +52,35 @@ export function Welcome() {
       // Keep the welcome usable when browser storage is unavailable.
     }
     const screen = dialog.current;
-    if (!completed && screen && !screen.open) {
-      screen.showModal();
-      screen.querySelector("h1")?.focus({ preventScroll: true });
+    let cancelled = false;
+    let loadTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    async function showWelcome() {
+      if (!completed && screen) {
+        const images = Array.from(screen.querySelectorAll("image[href]"), (svgImage) => {
+          const image = new Image();
+          image.src = svgImage.getAttribute("href")!;
+          return image.decode();
+        });
+        await Promise.race([
+          Promise.allSettled(images),
+          new Promise<void>((resolve) => { loadTimeout = setTimeout(resolve, 4000); }),
+        ]);
+        clearTimeout(loadTimeout);
+        if (cancelled) return;
+        screen.showModal();
+        screen.querySelector("h1")?.focus({ preventScroll: true });
+      } else {
+        // Returning visitors can skip the intro as soon as session storage is checked.
+        await Promise.resolve();
+      }
+      if (!cancelled) setLoading(false);
     }
+
+    void showWelcome();
     return () => {
+      cancelled = true;
+      clearTimeout(loadTimeout);
       if (timer.current) clearTimeout(timer.current);
       screen?.close();
     };
@@ -220,15 +245,23 @@ export function Welcome() {
   );
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="welcome-title"
-      onCancel={(event) => event.preventDefault()}
-      data-getaway={gettingAway || undefined}
-      className="welcome-dialog w-full max-w-none bg-transparent p-0 text-dusk-950 backdrop:bg-cream open:fixed open:inset-0 open:m-0 open:grid open:h-dvh open:max-h-none open:place-items-center"
-    >
-      {beach}
-      {gettingAway && <WelcomeGetaway onFinish={closeWelcome} />}
-    </dialog>
+    <>
+      {loading && (
+        <div id="welcome-loading" role="status" className="fixed inset-0 z-[100] grid touch-none place-items-center bg-cream px-4 text-center text-sm text-dusk-900">
+          Opening the welcome scene…
+        </div>
+      )}
+      <noscript><style>{`#welcome-loading { display: none }`}</style></noscript>
+      <dialog
+        ref={dialog}
+        aria-labelledby="welcome-title"
+        onCancel={(event) => event.preventDefault()}
+        data-getaway={gettingAway || undefined}
+        className="welcome-dialog w-full max-w-none bg-transparent p-0 text-dusk-950 backdrop:bg-cream open:fixed open:inset-0 open:m-0 open:grid open:h-dvh open:max-h-none open:place-items-center"
+      >
+        {beach}
+        {gettingAway && <WelcomeGetaway onFinish={closeWelcome} />}
+      </dialog>
+    </>
   );
 }

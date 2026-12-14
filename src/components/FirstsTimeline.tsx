@@ -30,7 +30,7 @@ export function FirstsTimeline({ entries, draftPhotos }: { entries: First[]; dra
     <ol className="relative mx-auto mt-12 max-w-4xl space-y-14 border-l border-dusk-300 pl-6 md:border-0 md:pl-0 md:before:absolute md:before:inset-y-0 md:before:left-1/2 md:before:w-px md:before:bg-dusk-300">
       {sortFirsts(entries).map((entry) => (
         <li key={entry.id} className="group relative grid items-center gap-6 md:grid-cols-2 md:gap-16">
-          <span aria-hidden="true" className="absolute -left-6 top-4 size-3 -translate-x-1/2 rounded-full bg-butter-400 ring-4 ring-cream md:top-1/2 md:left-1/2" />
+          <span aria-hidden="true" className="absolute -left-6 top-4 size-3 -translate-x-1/2 rounded-full bg-dusk-500 ring-4 ring-cream md:top-1/2 md:left-1/2" />
           <div className="md:group-even:col-start-2 md:group-even:row-start-1">
             <InstaxPhoto entry={entry} src={entry.photo ? draftPhotos ? draftPhotos[entry.photo] : firstsPhotoUrl(entry.photo) : undefined} />
           </div>

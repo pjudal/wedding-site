@@ -6,7 +6,7 @@ import { Reveal } from "./Reveal";
 export function Faq({ title }: { title: string }) {
   return (
     <>
-      <SectionPageHeader title={title} image={canyonPhoto} imageAlt="PJ and Jedah at a canyon overlook" titlePosition="upper" />
+      <SectionPageHeader title={title} image={canyonPhoto} imageAlt="PJ and Jedah at a canyon overlook" titlePosition="upper" intro="For curious guests and very organized titos and titas." />
       <section id="faq" className="mx-auto max-w-3xl px-4 py-20 md:py-28">
         <Reveal>
           <div className="divide-y divide-dusk-100 rounded-3xl bg-white/70 px-6 ring-1 ring-dusk-100 md:px-8">
