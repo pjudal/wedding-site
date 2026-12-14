@@ -1053,7 +1053,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
               <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
               <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
                 {cover?.photos[0] && (
-                  <PocketImage key={photoDisplayUrl(cover.photos[0], true)} src={photoDisplayUrl(cover.photos[0], true)} alt="" eager onSettled={() => setCoverSettled(true)} style={photoFraming(cover.photos[0])} className="size-full object-contain p-1" />
+                  <PocketImage key={photoDisplayUrl(cover.photos[0], true)} src={photoDisplayUrl(cover.photos[0], true)} alt="" eager onSettled={() => setCoverSettled(true)} style={photoFraming(cover.photos[0])} className="pointer-events-none size-full object-contain p-1" />
                 )}
                 <PocketCaption photo={cover?.photos[0]} />
               </span>
