@@ -247,9 +247,7 @@ export function Welcome() {
   return (
     <>
       {loading && (
-        <div id="welcome-loading" role="status" className="fixed inset-0 z-[100] grid touch-none place-items-center bg-cream px-4 text-center text-sm text-dusk-900">
-          Opening the welcome scene…
-        </div>
+        <div id="welcome-loading" role="status" aria-label="Loading" className="fixed inset-0 z-[100] touch-none bg-cream" />
       )}
       <noscript><style>{`#welcome-loading { display: none }`}</style></noscript>
       <dialog
