@@ -87,7 +87,7 @@ export const weddingPages = {
   "wedding-details": { title: "Sun, Sand, and Schedule" },
   "our-story": { title: "Our Favorite Firsts" },
   travel: { title: "Pack Your Bags", intro: "From Manila to Bulod, La Union. The ceremony, reception, and after-party will all take place at Bulod." },
-  photos: { title: "Us, Lately" },
+  photos: { title: "Us, Lately", intro: "Here's a simple photo album we prepared for you! 90s kids will relate ;)" },
   faq: { title: "FAQs" },
   rsvp: { title: "RSVP" },
 };

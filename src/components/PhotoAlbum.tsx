@@ -627,6 +627,8 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     setIndex((current) => at >= 0 ? at : Math.min(current, pages.length - 1));
   }, [pages]);
   const [flip, setFlip] = useState<{ from: number; to: number; delta: number; angle: number; phase: "drag" | "finish" | "return" } | null>(null);
+  const coverSwipe = useRef<{ pointer: number; x: number; y: number } | null>(null);
+  const ignoreCoverClick = useRef(false);
   const pageDrag = useRef<{ pointer: number; x: number; y: number; width: number; delta?: number } | null>(null);
   const [editMode, setEditing] = useState(true);
   const editing = admin && editMode;
@@ -648,6 +650,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   const visiblePages = pages.slice(first, first + (isSpread ? 2 : 1));
   // Guests can't open the album until the cover photo has finished loading (or failed, so they're never stuck).
   const coverLoading = !admin && !!cover?.photos[0] && !coverSettled;
+  const canOpenCover = !busy && !opening && firstInside < pages.length && !coverLoading;
 
   const preloadedPhotos = useRef(new Set<string>());
   useEffect(() => {
@@ -698,6 +701,12 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
     setIndex(firstInside);
     setOpening(false);
     setOpened(true);
+  }
+
+  function beginOpeningAlbum() {
+    if (!canOpenCover) return;
+    if (reducedMotion) openAlbum();
+    else setOpening(true);
   }
 
   function turn(delta: number) {
@@ -1010,17 +1019,35 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
             <motion.button
               type="button"
               aria-label="Open album"
-              disabled={busy || opening || firstInside >= pages.length || coverLoading}
+              disabled={!canOpenCover}
               aria-busy={coverLoading}
               animate={opening ? { rotateY: -88, opacity: 0.25 } : { rotateY: 0, opacity: 1 }}
               transition={{ duration: 0.3 }}
               whileHover={reducedMotion || opening ? undefined : { rotateY: -7 }}
-              onClick={() => {
-                if (reducedMotion) openAlbum();
-                else setOpening(true);
+              onPointerDown={(event) => {
+                if (!event.isPrimary || event.button !== 0) return;
+                ignoreCoverClick.current = false;
+                if (event.pointerType === "mouse") return;
+                coverSwipe.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerUp={(event) => {
+                const swipe = coverSwipe.current;
+                if (swipe?.pointer !== event.pointerId) return;
+                coverSwipe.current = null;
+                const horizontal = swipe.x - event.clientX;
+                const vertical = Math.abs(swipe.y - event.clientY);
+                if (Math.abs(horizontal) < 48 || Math.abs(horizontal) <= vertical) return;
+                ignoreCoverClick.current = true;
+                if (horizontal > 0) beginOpeningAlbum();
+              }}
+              onLostPointerCapture={() => { coverSwipe.current = null; }}
+              onClick={(event) => {
+                if (ignoreCoverClick.current && event.detail !== 0) return;
+                beginOpeningAlbum();
               }}
               onAnimationComplete={() => { if (opening) openAlbum(); }}
-              className="album-cover relative flex aspect-[3/4] w-full origin-left cursor-pointer flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
+              className="album-cover relative flex aspect-[3/4] touch-pan-y w-full origin-left cursor-pointer flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
             >
               <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
               <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
@@ -1032,7 +1059,10 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
               {cover?.caption && <span className="wrap-anywhere font-serif text-sm uppercase tracking-wider">{cover.caption}</span>}
               {firstInside < pages.length && (coverLoading
                 ? <span className="text-sm font-semibold opacity-80">Loading the album…</span>
-                : <span className="text-sm font-semibold underline underline-offset-4">Open album →</span>)}
+                : <span className="text-sm font-semibold">
+                  <span className="hidden pointer-coarse:inline">← Swipe left to open</span>
+                  <span className="underline underline-offset-4 pointer-coarse:hidden">Open album →</span>
+                </span>)}
             </motion.button>
             {editing && cover && (
               <label className="relative mx-auto mt-4 flex min-h-11 w-fit cursor-pointer items-center rounded-full bg-butter-200 px-4 text-sm font-semibold focus-within:outline-2">
