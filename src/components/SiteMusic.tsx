@@ -22,6 +22,7 @@ let track = 0;
 let started = false;
 let pendingSeek = 0;
 let wantsPlayback = true;
+let lastPositionSave = 0;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
@@ -29,6 +30,7 @@ function remember() {
   if (!audio) return;
   try {
     sessionStorage.setItem(positionKey, JSON.stringify({ track, time: pendingSeek || audio.currentTime, playing: wantsPlayback }));
+    lastPositionSave = performance.now();
   } catch {
     // Only matters after a reload.
   }
@@ -58,7 +60,7 @@ function player() {
     pendingSeek = 0;
   });
   audio.addEventListener("timeupdate", () => {
-    remember();
+    if (performance.now() - lastPositionSave >= 5000) remember();
     notify();
   });
   audio.addEventListener("ended", () => {
@@ -90,6 +92,8 @@ function load(next: number, play: boolean) {
 export function unlockSiteMusic() {
   const element = player();
   if (!element || started || !element.paused) return;
+  // Buffer during the welcome animation so playback has a head start.
+  element.preload = "auto";
   element.muted = true;
   const attempt = element.play();
   element.pause();
@@ -103,7 +107,7 @@ export function startSiteMusic() {
   if (!element || started) return;
   started = true;
   wantsPlayback = true;
-  element.currentTime = 0;
+  if (element.currentTime > 0) element.currentTime = 0;
   void element.play().catch(() => {
     // Autoplay blocked: the music button still lets guests start it.
     notify();
