@@ -639,6 +639,11 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   const importInput = useRef<HTMLInputElement>(null);
   const desktopSpread = useSyncExternalStore(subscribeToSpread, () => window.matchMedia(spreadQuery).matches, () => false);
   const landscape = useSyncExternalStore(subscribeToLandscape, () => window.matchMedia("(orientation: landscape)").matches, () => false);
+  // Match the cover's height after accounting for the board's border and padding.
+  const closedAlbumWidth = admin
+    ? "max-w-[var(--album-cover-width)]"
+    : "max-w-[min(var(--album-cover-width),calc(100%-4.5px))] sm:max-w-[min(var(--album-cover-width),calc(100%-6.5px))] [@media(min-width:768px)_and_(orientation:landscape)]:max-w-[min(var(--album-cover-width),calc(50%+6.5px))]";
+
   const sidewaysFullscreen = fullscreen && !landscape;
   const isSpread = desktopSpread || fullscreen;
   const page = pages[Math.min(index, pages.length - 1)];
@@ -969,7 +974,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
   }
 
   return (
-    <section ref={albumSection} className={`${pocketHandwriting.variable} mx-auto w-full ${fullscreen ? "fixed inset-0 z-[100] h-dvh max-w-none overflow-hidden bg-cream" : "max-w-[82rem]"}`} aria-label="Photo album">
+    <section ref={albumSection} className={`${pocketHandwriting.variable} mx-auto w-full [--album-cover-width:min(36rem,56svh)] ${fullscreen ? "fixed inset-0 z-[100] h-dvh max-w-none overflow-hidden bg-cream" : "max-w-[82rem]"}`} aria-label="Photo album">
       <div className={sidewaysFullscreen ? "album-sideways-view" : fullscreen ? "h-full overflow-auto overscroll-contain px-3 py-2" : undefined}>
         {admin && <div className="mb-5 flex flex-wrap items-center justify-center gap-3 text-sm text-dusk-900">
           <button type="button" onClick={() => setEditing(!editing)} className="rounded-full bg-butter-200 px-4 py-2 font-semibold">
@@ -1015,65 +1020,67 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
         {publishNotice && <p role="status" className="mb-4 text-center text-sm text-dusk-700">{publishNotice}</p>}
         {editing && <p className="mb-5 text-center text-sm text-dusk-700">Choose a layout and fill the pockets. Adding several photos fills empty pockets first, then creates more pages as needed.</p>}
         {!opened ? (
-          <div className="mx-auto w-full max-w-[min(36rem,56svh)] [perspective:1200px]">
-            <motion.button
-              type="button"
-              aria-label="Open album"
-              disabled={!canOpenCover}
-              aria-busy={coverLoading}
-              animate={opening ? { rotateY: -88, opacity: 0.25 } : { rotateY: 0, opacity: 1 }}
-              transition={{ duration: 0.3 }}
-              whileHover={reducedMotion || opening ? undefined : { rotateY: -7 }}
-              onPointerDown={(event) => {
-                if (!event.isPrimary || event.button !== 0) return;
-                ignoreCoverClick.current = false;
-                coverSwipe.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerUp={(event) => {
-                const swipe = coverSwipe.current;
-                if (swipe?.pointer !== event.pointerId) return;
-                coverSwipe.current = null;
-                const horizontal = swipe.x - event.clientX;
-                const vertical = Math.abs(swipe.y - event.clientY);
-                const threshold = Math.min(48, event.currentTarget.offsetWidth * 0.16);
-                if (Math.abs(horizontal) < threshold || Math.abs(horizontal) <= vertical) return;
-                ignoreCoverClick.current = true;
-                if (horizontal > 0) beginOpeningAlbum();
-              }}
-              onLostPointerCapture={() => { coverSwipe.current = null; }}
-              onDragStart={(event) => event.preventDefault()}
-              onClick={(event) => {
-                if (ignoreCoverClick.current && event.detail !== 0) return;
-                beginOpeningAlbum();
-              }}
-              onAnimationComplete={() => { if (opening) openAlbum(); }}
-              className="album-cover relative flex aspect-[3/4] touch-pan-y w-full origin-left cursor-pointer select-none flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
-            >
-              <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
-              <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
-                {cover?.photos[0] && (
-                  <PocketImage key={photoDisplayUrl(cover.photos[0], true)} src={photoDisplayUrl(cover.photos[0], true)} alt="" eager onSettled={() => setCoverSettled(true)} style={photoFraming(cover.photos[0])} className="pointer-events-none size-full object-contain p-1" />
-                )}
-                <PocketCaption photo={cover?.photos[0]} />
-              </span>
-              {cover?.caption && <span className="wrap-anywhere font-serif text-sm uppercase tracking-wider">{cover.caption}</span>}
-              {firstInside < pages.length && (coverLoading
-                ? <span className="text-sm font-semibold opacity-80">Loading the album…</span>
-                : <span className="text-sm font-semibold">
-                  <span className="hidden pointer-coarse:inline">← Swipe left to open</span>
-                  <span className="underline underline-offset-4 pointer-coarse:hidden">Open album →</span>
-                </span>)}
-            </motion.button>
-            {editing && cover && (
-              <label className="relative mx-auto mt-4 flex min-h-11 w-fit cursor-pointer items-center rounded-full bg-butter-200 px-4 text-sm font-semibold focus-within:outline-2">
-                {cover.photos[0] ? "Replace cover photo" : "Choose cover photo"}
-                <input type="file" accept={albumPhotoAccept} disabled={busy} className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
-                  void pickPhotos(0, Array.from(event.target.files ?? []), 0);
-                  event.currentTarget.value = "";
-                }} />
-              </label>
-            )}
+          <div className={admin ? undefined : "lg:px-18"}>
+            <div className={`mx-auto w-full [perspective:1200px] ${closedAlbumWidth}`}>
+              <motion.button
+                type="button"
+                aria-label="Open album"
+                disabled={!canOpenCover}
+                aria-busy={coverLoading}
+                animate={opening ? { rotateY: -88, opacity: 0.25 } : { rotateY: 0, opacity: 1 }}
+                transition={{ duration: 0.3 }}
+                whileHover={reducedMotion || opening ? undefined : { rotateY: -7 }}
+                onPointerDown={(event) => {
+                  if (!event.isPrimary || event.button !== 0) return;
+                  ignoreCoverClick.current = false;
+                  coverSwipe.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerUp={(event) => {
+                  const swipe = coverSwipe.current;
+                  if (swipe?.pointer !== event.pointerId) return;
+                  coverSwipe.current = null;
+                  const horizontal = swipe.x - event.clientX;
+                  const vertical = Math.abs(swipe.y - event.clientY);
+                  const threshold = Math.min(48, event.currentTarget.offsetWidth * 0.16);
+                  if (Math.abs(horizontal) < threshold || Math.abs(horizontal) <= vertical) return;
+                  ignoreCoverClick.current = true;
+                  if (horizontal > 0) beginOpeningAlbum();
+                }}
+                onLostPointerCapture={() => { coverSwipe.current = null; }}
+                onDragStart={(event) => event.preventDefault()}
+                onClick={(event) => {
+                  if (ignoreCoverClick.current && event.detail !== 0) return;
+                  beginOpeningAlbum();
+                }}
+                onAnimationComplete={() => { if (opening) openAlbum(); }}
+                className="album-cover relative flex aspect-[3/4] touch-pan-y w-full origin-left cursor-pointer select-none flex-col items-center justify-center gap-4 rounded-r-lg px-10 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dusk-900 disabled:cursor-default sm:gap-6"
+              >
+                <span className="whitespace-pre-wrap wrap-anywhere font-serif text-2xl font-semibold uppercase leading-tight sm:text-3xl">{cover ? cover.title : "Us, Lately"}</span>
+                <span className="album-pocket relative block aspect-[4/5] w-[63%] max-w-72 overflow-hidden bg-[#f1efe6]">
+                  {cover?.photos[0] && (
+                    <PocketImage key={photoDisplayUrl(cover.photos[0], true)} src={photoDisplayUrl(cover.photos[0], true)} alt="" eager onSettled={() => setCoverSettled(true)} style={photoFraming(cover.photos[0])} className="pointer-events-none size-full object-contain p-1" />
+                  )}
+                  <PocketCaption photo={cover?.photos[0]} />
+                </span>
+                {cover?.caption && <span className="wrap-anywhere font-serif text-sm uppercase tracking-wider">{cover.caption}</span>}
+                {firstInside < pages.length && (coverLoading
+                  ? <span className="text-sm font-semibold opacity-80">Loading the album…</span>
+                  : <span className="text-sm font-semibold">
+                    <span className="hidden pointer-coarse:inline">← Swipe left to open</span>
+                    <span className="underline underline-offset-4 pointer-coarse:hidden">Open album →</span>
+                  </span>)}
+              </motion.button>
+              {editing && cover && (
+                <label className="relative mx-auto mt-4 flex min-h-11 w-fit cursor-pointer items-center rounded-full bg-butter-200 px-4 text-sm font-semibold focus-within:outline-2">
+                  {cover.photos[0] ? "Replace cover photo" : "Choose cover photo"}
+                  <input type="file" accept={albumPhotoAccept} disabled={busy} className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(event) => {
+                    void pickPhotos(0, Array.from(event.target.files ?? []), 0);
+                    event.currentTarget.value = "";
+                  }} />
+                </label>
+              )}
+            </div>
           </div>
         ) : (
           <>
@@ -1082,7 +1089,7 @@ export function PhotoAlbum({ adminKey, initialAlbum }: { adminKey?: string; init
                 ? `album-fit album-fit-spread ${sidewaysFullscreen ? "max-w-[min(82rem,calc(144dvw-6rem))]" : "max-w-[min(82rem,calc(144dvh-6rem))]"}`
                 : admin
                 ? (isSpread ? "max-w-[min(82rem,max(46rem,123svh))]" : "max-w-2xl")
-                : (isSpread ? "max-w-[clamp(24rem,calc(150svh-16.5rem),82rem)]" : "max-w-[clamp(14rem,calc(75svh-9rem),42rem)]")}`}>
+                : (isSpread ? "max-w-[calc(var(--album-cover-width)*2-13px)]" : "max-w-[calc(var(--album-cover-width)+4.5px)] sm:max-w-[calc(var(--album-cover-width)+6.5px)]")}`}>
                 <div className="album-board relative w-full rounded-sm border border-dusk-700 bg-dusk-500 p-2 shadow-xl [perspective:1600px] sm:p-3">
                   <div
                     className={`relative grid [perspective:1600px] ${isSpread ? "grid-cols-2" : "grid-cols-1"} ${editing ? "" : `${sidewaysFullscreen ? "touch-none" : "touch-pan-y"} select-none cursor-grab active:cursor-grabbing`}`}
