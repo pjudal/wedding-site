@@ -1,6 +1,6 @@
 import { QrCode } from "./QrCode";
 import { useState } from "react";
-import { isRsvpImageSource, type Question } from "@/lib/rsvp-questions";
+import { answerLengthLimit, isRsvpImageSource, type Question } from "@/lib/rsvp-questions";
 
 export function RsvpQuestionField({ question, value, onChange }: {
   question: Question;
@@ -25,11 +25,11 @@ export function RsvpQuestionField({ question, value, onChange }: {
   }
   if (question.type === "paragraph") {
     return <textarea className={input} aria-label={question.label} required={question.required}
-      maxLength={500} rows={3} value={value[0] ?? ""} onChange={(event) => onChange([event.target.value])} />;
+      maxLength={answerLengthLimit(question)} rows={3} value={value[0] ?? ""} onChange={(event) => onChange([event.target.value])} />;
   }
   if (question.type === "short text") {
     return <input className={input} aria-label={question.label} required={question.required}
-      maxLength={500} value={value[0] ?? ""} onChange={(event) => onChange([event.target.value])} />;
+      maxLength={answerLengthLimit(question)} value={value[0] ?? ""} onChange={(event) => onChange([event.target.value])} />;
   }
   if (question.type === "email") {
     return <input className={input} aria-label={question.label} required={question.required} type="email"

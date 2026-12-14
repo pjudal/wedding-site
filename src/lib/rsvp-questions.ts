@@ -113,6 +113,12 @@ export function validateQuestions(value: unknown, checkColumns = true): value is
   });
 }
 
+export function answerLengthLimit(question: Question) {
+  const favoriteMemory = /\bfavou?rite\b[\s\S]*\bmemor(?:y|ies)\b/i;
+  return (question.type === "paragraph" || question.type === "short text") &&
+    (favoriteMemory.test(question.label) || favoriteMemory.test(answerColumn(question))) ? 1000 : 500;
+}
+
 export function cleanAnswers(questions: Question[], raw: unknown, enforceRequired = true): Answers | null {
   const input = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   const result: Answers = {};
@@ -123,8 +129,9 @@ export function cleanAnswers(questions: Question[], raw: unknown, enforceRequire
     shown.add(question.id);
     if (isDisplayField(question.type)) continue;
     const value = input[question.id] ?? [];
+    const lengthLimit = answerLengthLimit(question);
     if (!Array.isArray(value) || value.length > (question.type === "checkboxes" ? question.options.length : 1) ||
-      value.some((item) => typeof item !== "string" || item.length > 500)) return null;
+      value.some((item) => typeof item !== "string" || item.length > lengthLimit)) return null;
     const answers = [...new Set(value.map((item: string) => item.trim()).filter(Boolean))];
     if (question.options.length && answers.some((answer) => !question.options.includes(answer))) return null;
     if (answers.some((answer) => answerProblem(question.type, answer))) return null;
