@@ -35,7 +35,7 @@ export function Hero() {
             unoptimized
             loading="eager"
             fetchPriority="high"
-            className="object-cover object-center"
+            className="object-cover object-center max-md:origin-[54%_55%] max-md:scale-170 max-md:object-[60%_center] max-md:[@media(min-aspect-ratio:1/2)]:origin-[54%_49%] max-md:[@media(min-aspect-ratio:1/2)]:scale-200"
           />
         </picture>
       </motion.div>
