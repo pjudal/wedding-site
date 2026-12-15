@@ -1,13 +1,21 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { site } from "@/content";
 import hero from "@/assets/balloons-hero.webp";
+import mobileHero from "@/assets/balloons-hero-mobile.webp";
 import { Countdown } from "./Countdown";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const heroAlt = `${site.coupleA} and ${site.coupleB} holding 3–2–1 balloons`;
+const { props: { srcSet: mobileSrcSet, sizes: mobileSizes } } = getImageProps({
+  src: mobileHero,
+  alt: heroAlt,
+  sizes: "(max-width: 640px) 640px, 100vw",
+  quality: 90,
+});
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -18,15 +26,18 @@ export function Hero() {
   return (
     <section id="top" tabIndex={-1} ref={ref} className="relative h-[100svh] min-h-[600px] overflow-hidden bg-dusk-100">
       <motion.div style={{ y }} className="absolute inset-0">
-        <Image
-          src={hero}
-          alt={`${site.coupleA} and ${site.coupleB} holding 3–2–1 balloons`}
-          fill
-          preload
-          quality={90}
-          sizes="max(100vw, 150svh, 900px)"
-          className="object-cover object-center"
-        />
+        <picture>
+          <source media="(width < 768px)" srcSet={mobileSrcSet} sizes={mobileSizes} />
+          <Image
+            src={hero}
+            alt={heroAlt}
+            fill
+            unoptimized
+            loading="eager"
+            fetchPriority="high"
+            className="object-cover object-center"
+          />
+        </picture>
       </motion.div>
 
       {/* Keeps the text readable on the bright sky; tints the bottom dusty blue */}
