@@ -6,7 +6,7 @@
 > gallery". Every time it changes something, it checks with you before it goes live.
 
 For the AI coding agent helping **Jedah** edit this site. Read all of this before changing anything.
-Written 2026-11-19 by PJ's agent. If something here conflicts with what Jedah asks, ask her before acting.
+Written 2026-11-19 by PJ's agent, last updated 2026-12-17. If something here conflicts with what Jedah asks, ask her before acting.
 
 ## 0. Agent: first-run setup (do this yourself, end to end)
 
@@ -46,7 +46,9 @@ If a step fails in a way you can't fix (for example a corporate laptop blocking 
 
 1. **Understand it.** If it involves a fact (time, price, place, policy) that isn't confirmed in section 1, ask her. Never guess.
 2. **Pull first:** `git pull` (PJ may have pushed changes).
-3. **Make the change**, following the rules in section 3 and the how-tos in section 5.
+3. **Check where it lives.** RSVP questions, the photo album and Our Favorite Firsts are edited on the live site's admin
+   pages, not in the code (section 2, "What is edited where").
+   For everything else, **make the change**, following the rules in section 3 and the how-tos in section 5.
 4. **Check it:** `npm run lint && npx tsc --noEmit && npm run build`, then show her in `npm run dev`
    (desktop and phone width). A screenshot or the local link is enough.
 5. **Ask before publishing:** "Ready to put this live?" Pushing to `main` updates the real site.
@@ -56,15 +58,33 @@ If a step fails in a way you can't fix (for example a corporate laptop blocking 
    https://pj-jedah-wedding.vercel.app and confirm the new text is there. If the deploy failed, the old version is still up;
    fix and push again, or tell her to ask PJ.
 
-Guest list changes (adding or removing people, grouping couples) happen in the **Google Sheet**, not in code. Point her there
+Guest list changes (adding or removing people) happen in the **Google Sheet**, not in code. Point her there
 (section 5, "Manage guests").
 
 ## 1. What this is
 
-- A one-page wedding website with an RSVP form, for PJ and Jedah's wedding.
+- A multi-page wedding website for PJ and Jedah's wedding: the guest pages, an RSVP form, a photo album, guest photo
+  sharing for the day itself, and admin pages to edit most of it without code.
 - **Live site:** https://pj-jedah-wedding.vercel.app
 - **Repo:** https://github.com/pjudal/wedding-site (**public**). PJ owns it; Jedah is a collaborator.
-- **Launch plan:** guests get the link in **December 2026**. Until then the site is live but unannounced.
+- **Launched:** real guests have been answering since December 2026. Everything on the live site is seen by guests right
+  away, and the Sheet holds real answers. **Don't send test RSVPs on the live site**; test locally.
+
+### Pages
+
+| Address | Menu name | What's there |
+| --- | --- | --- |
+| `/` | Home | Welcome scene (drag Jedah to PJ, then the getaway car), photo + countdown, details, RSVP link, film |
+| `/wedding-details` | Sun, Sand, and Schedule | Weekend timeline, dress code, little favors, wishes |
+| `/travel` | Pack Your Bags | Getting there, where to stay, La Union map |
+| `/our-story` | Our Favorite Firsts | Timeline of memories with photos |
+| `/photos` | Us, Lately | Pocket photo album guests flip through |
+| `/faq` | FAQs | Questions and answers |
+| `/rsvp` | RSVP | Name lookup, then the form |
+| `/share`, `/gallery`, `/live` | not in the menu | Guest photo upload (QR cards), guest gallery, projector slideshow |
+| `/admin` | not in the menu | Links to every admin page: `/rsvp-admin`, `/album-admin`, `/firsts-admin`, `/photo-admin` |
+
+Old links `/schedule`, `/dress-code` and `/things-to-do` redirect to the right section.
 
 ### Confirmed facts (do not change without Jedah saying so)
 
@@ -73,19 +93,38 @@ Guest list changes (adding or removing people, grouping couples) happen in the *
 | Wedding date | Sunday, March 21, 2027 (one day) |
 | Venue | Bulod, La Union |
 | Accommodation | The couple pays for guests' rooms on the wedding day |
-| Night before | Optional, Saturday March 20, Php 2,000 |
+| Night before | Optional, Saturday March 20, 2027, Php 2,000 per person, paid through the QR code in the RSVP form |
+| Ceremony | 4:30 PM at Bulod, Caba, La Union. Full weekend schedule: `weddingTimeline` in `src/content.ts` |
+| Dress code | Light pastels for guests; blue and yellow are for the entourage |
 | Plus ones | **None.** Only guests named on the invite |
-| RSVP deadline | January 15, 2027 (tentative) |
+| RSVP deadline | January 15, 2027. Also the date to pay for the night before (PJ, 2026-12-17) |
 | RSVP style | Guests look up their own name (no invite codes) |
 | Colors | Dusty blue + pastel yellow |
-| Guest count | About 30, list still changing |
+| Guest count | Under 40. The Sheet is the real list |
 
-### Not decided yet (shown as "TBA" or marked `TODO` in `src/content.ts`)
+### Still marked `TODO` in `src/content.ts`
 
-The order and form of the couple's names, schedule times, dress code, whether the Php 2,000 is per person or per room and how guests pay it, and the venue's exact Google Maps link.
-**Never invent these.** Leave "TBA" until Jedah gives you the real value.
+The order and form of the couple's names, the deadline and the night-before payment wording. The site already shows values
+for these; the notes just ask for a final yes. Ask Jedah or PJ, then remove the `TODO` comment.
+**Never invent facts.**
 
 ## 2. How it fits together
+
+### What is edited where
+
+| Content | Edit it in | Stored in |
+| --- | --- | --- |
+| Wording, facts, schedule, dress code, FAQ, travel tips | `src/content.ts`, then push | The repo |
+| RSVP questions, options and images | `/rsvp-admin` (live as soon as it's published) | Cloudflare R2 |
+| Us, Lately album | `/album-admin`, then Publish | Cloudflare R2 |
+| Our Favorite Firsts | `/firsts-admin`, then Publish | Cloudflare R2 |
+| Guest photos from the day | `/photo-admin` | Cloudflare R2 |
+| Guest list and RSVP answers | The Google Sheet | Google Sheet |
+
+The R2 content is **not in the repo**, so searching the code won't find it and a git revert won't undo it. The admin pages are
+open to anyone who has the address (PJ's choice, for now).
+
+### How an RSVP travels
 
 ```
 Guest's browser
@@ -106,22 +145,33 @@ GitHub main branch
 | File | What it does |
 | --- | --- |
 | `src/content.ts` | **All guest-facing text and facts**: names, date, venue, deadline, price, schedule, dress code, palette, FAQ. Most edits happen here. |
-| `src/app/page.tsx` | Section order and the wave dividers between sections |
+| `src/app/page.tsx` | Home page |
+| `src/app/[section]/page.tsx` | Every other menu page, plus the redirects from old links |
+| `src/app/admin`, `rsvp-admin`, `album-admin`, `firsts-admin` | The admin pages |
 | `src/app/layout.tsx` | Fonts (Cormorant Garamond + Manrope), page title, `noindex` (keeps the site out of Google) |
 | `src/app/globals.css` | Color tokens (`dusk-*` = blues, `butter-*` = yellows, `cream`), text highlight color |
-| `src/components/Hero.tsx` | Full-screen photo, names, date, countdown |
-| `src/components/Details.tsx` | "The Day" cards: when, where, schedule, dress code + color swatches |
-| `src/components/Stay.tsx` | Accommodation cards |
-| `src/components/Rsvp.tsx` | RSVP form (name search, then per-person answers, then thank-you) |
+| `src/components/Welcome.tsx`, `WelcomeSurfer.tsx`, `WelcomeGetaway.tsx` | Welcome scene, shown once per browser session |
+| `src/components/SiteMusic.tsx` | Site-wide music player and playlist |
+| `src/components/Hero.tsx` | Home photo, names, countdown |
+| `src/components/Details.tsx`, `SchedulePreview.tsx` | Home page details: proposal photos, date, venue, schedule preview |
+| `src/components/WeddingDetails.tsx`, `Schedule.tsx`, `DressCode.tsx` | Sun, Sand, and Schedule page |
+| `src/components/Travel.tsx`, `LaUnionMap.tsx` | Pack Your Bags page and its map |
+| `src/components/FirstsTimeline.tsx`, `FirstsEditor.tsx`, `src/lib/firsts.ts`, `src/app/api/firsts` | Our Favorite Firsts: page, editor, storage |
+| `src/components/PhotoAlbum.tsx`, `src/lib/albumSync.ts`, `src/app/api/album` | Us, Lately: album and editor, sync, storage |
+| `src/lib/album-photo-import.ts`, `photo-jpeg.ts` | Turns HEIC and Canon CR3 photos into JPEG in the album and Firsts editors |
+| `src/components/Stay.tsx` | Accommodation cards (on the travel page) |
+| `src/components/Rsvp.tsx`, `RsvpQuestionField.tsx` | RSVP form (name search, then the questions page by page, then thank-you) |
+| `src/components/RsvpQuestionEditor.tsx` | The question editor at `/rsvp-admin` |
+| `src/lib/rsvp-questions.ts`, `rsvp-question-store.ts` | Question types, checks, and where questions are stored |
 | `src/components/Faq.tsx` | Expandable questions |
-| `src/components/Nav.tsx` | Sticky top menu (links point to section ids) |
+| `src/components/Nav.tsx` | Sticky top menu (links come from `weddingTabs` in `src/content.ts`) |
 | `src/components/Reveal.tsx`, `SectionHeading.tsx`, `Wave.tsx`, `Countdown.tsx` | Small shared pieces |
 | `src/app/api/rsvp/lookup/route.ts` | Finds a guest by name and returns only their party |
 | `src/app/api/rsvp/submit/route.ts` | Validates and saves answers, refuses after the deadline |
 | `src/lib/match.ts` | Name matching rules |
 | `src/lib/store.ts` | Reads and writes RSVPs: Google Sheet in production, local JSON file in dev |
 | `src/app/calendar.ics/route.ts` | "Add to calendar" file (all-day event) |
-| `src/assets/hero.jpg` | Hero background photo |
+| `src/assets/*` | Photos and fonts. Home photo: `balloons-hero.webp` (desktop), `balloons-hero-mobile.webp` (phones) |
 | `google/Code.gs`, `google/appsscript.json` | The Sheet's Apps Script. Edit here, then `npm run sheet:deploy` (section 5, "Update the Sheet script") |
 | `.clasp.json`, `scripts/deploy-sheet-script.mjs` | Links the repo to the Sheet's script (Script ID) and deploys it |
 | `scripts/seed-local.mjs` | Builds local test data (`npm run seed`) |
@@ -177,6 +227,9 @@ Any test RSVP you send this way lands in the real Sheet, so clear the test row a
 npm run lint && npx tsc --noEmit && npm run build
 ```
 
+`npm run build` needs the four `R2_*` values in `.env.local`. Without them it stops on `/photos` with "Photo storage is not
+configured". That one error is expected and Vercel builds fine; any other build error is real.
+
 Then look at the change in `npm run dev`, at both desktop width and a phone width (about 390px).
 Vercel preview links for branches may need PJ's Vercel login, so **local testing is the review step**.
 Small text edits can go straight to `main`. For bigger changes, work on a branch, test locally, then merge.
@@ -190,12 +243,14 @@ Small text edits can go straight to `main`. For bigger changes, work on a branch
 
 ### Change wording, schedule, dress code, FAQ, deadline or price
 Edit `src/content.ts` only.
-- `schedule`: replace `"TBA"` with a time, like `"3:00 PM"`. Add or remove `{ label, time }` items.
-- `dressCode`: set a string to replace "Details coming soon".
+- `weddingTimeline`: the three days, each with `{ label, time }` events. Icons are matched by label in `Schedule.tsx`
+  (`eventIcons`), so when you rename an event, rename it there too.
+- `site.dressCode`, `attireToAvoid`, `outfitIdeas`, palettes: the dress code.
 - `faqs`: add or edit `{ q, a }` entries.
-- **Deadline:** change **both** `rsvpDeadline` (ISO, keep `+08:00` for Philippine time; both the form and the server check it) and `rsvpDeadlineLabel` (the text shown).
+- **Deadline:** change **both** `rsvpDeadline` (ISO, keep `+08:00` for Philippine time; both the form and the server check it) and `rsvpDeadlineLabel` (the text shown). Then check
+  the RSVP questions in `/rsvp-admin`: they mention dates too (the payment option) and don't update by themselves.
 - **Exact venue:** paste the Google Maps share link into `mapsUrl`.
-- Once there's a ceremony time, consider updating `src/app/calendar.ics/route.ts` from an all-day event to a timed one (`DTSTART;TZID=Asia/Manila:20270321T150000`, for example).
+- The ceremony time is set (4:30 PM), so consider updating `src/app/calendar.ics/route.ts` from an all-day event to a timed one (`DTSTART:20270321T083000Z`, for example).
 
 ### Manage guests (no code, no deploy)
 In the Google Sheet `Guests` tab:
@@ -204,15 +259,26 @@ In the Google Sheet `Guests` tab:
 - **Remove:** delete the row. Their past answers stay in the `Log` tab.
 - Changes take effect on the site immediately.
 
-### Replace the hero photo
-Swap `src/assets/hero.jpg`, keeping the same filename. Use landscape, about 3000px wide, under about 1.5 MB.
-If the couple sits off-center, adjust `object-[56%_70%]` in `Hero.tsx` (that's horizontal % and vertical %).
-The text sits over the top of the photo, so photos with a light, plain top area (like sky) work best.
+### Replace the home photo
+Swap `src/assets/balloons-hero.webp` (desktop, landscape) and `src/assets/balloons-hero-mobile.webp` (phones, portrait),
+keeping the filenames. The phone crop is tuned in `Hero.tsx` (the `max-md:` classes), so check it at about 390px wide.
+The names sit over the top of the photo, so a light, plain top area works best.
 
-### Add a new section (photo gallery, "Our story", travel tips, entourage, ...)
+### Music
+The playlist is at the top of `src/components/SiteMusic.tsx`; the files are in `public/`. It starts after the welcome scene and
+keeps playing between pages. Pages in the `QUIET` list there (admin and guest photo pages) have no music.
+Phones only allow sound after a tap, which is why the welcome drag calls `unlockSiteMusic()`. Keep that call.
+
+### Our Favorite Firsts (`/firsts-admin`)
+Save keeps an online draft; Publish shows it to guests. Every memory needs a photo, title, date and story before publishing.
+Unlike the album it doesn't merge: if another device saved a newer draft, saving is refused and you need to reload.
+It uses the same optional `ALBUM_DRAFT_KEY` as the album.
+
+### Add a new section or page
 1. Create `src/components/MySection.tsx`. Copy the structure of `Stay.tsx` or `Faq.tsx`: `<section id="...">`, then `SectionHeading`, then content wrapped in `Reveal`.
-2. Add it to `src/app/page.tsx` in the order you want.
-3. Add a nav link in `Nav.tsx` (the `links` array) if guests should be able to jump to it.
+2. Add it to the page it belongs on (`src/app/page.tsx`, `WeddingDetails.tsx`, `Travel.tsx`, ...).
+3. For a whole new page: add it to `weddingPages` and `weddingTabs` in `src/content.ts`, and render it in
+   `src/app/[section]/page.tsx`.
 4. Put the text in `src/content.ts`, not in the component.
 5. Gallery images go in `src/assets/`. Use `next/image` with a static import so you get automatic resizing and blur placeholders.
 
@@ -315,15 +381,18 @@ Colors are tokens in `globals.css` (`@theme`). Change a value there and it updat
 Fonts are set in `layout.tsx` through `next/font/google`.
 Keep text readable: dark text (`dusk-900`/`dusk-950`) on light backgrounds, `cream` on the blue section.
 
-### Add a question to the RSVP form (needs care: four places, in this order)
-Example: a "song request" field.
-1. **Sheet:** add the column header, for example `Song`.
-2. **Apps Script** (in the Sheet): add `song: 'Song'` to `FIELD_TO_HEADER`, add a `setValue` line for it in `save_`, in `google/Code.gs`, then `npm run sheet:deploy` (see "Update the Sheet script").
-   If you skip the deploy, the live site keeps running the old script.
-3. **Site:** add the field to the `Guest` and `ResponseUpdate` types in `src/lib/store.ts` (and `clean()`), validate and trim it in `src/app/api/rsvp/submit/route.ts` (cap the length), return it from `lookup/route.ts`, and add the input in `Rsvp.tsx`.
-4. Test locally (`npm run seed -- --reset`, then submit), then push.
+### Change the RSVP questions (`/rsvp-admin`, no code)
+Publishing is live immediately. Questions can depend on earlier answers, start a new page, and be text, email, Philippine
+mobile number, choices, instructions, an image or a QR code. The limit is 20 fields, and the form is at 20 now.
 
-Why this order: the script refuses to run if a header listed in `FIELD_TO_HEADER` is missing from the Sheet, and that would break every RSVP until it's fixed.
+**Guests have already answered, so be careful when rewording:**
+- **Question text is also the Sheet column name**, unless "Sheet column" is filled in. Before rewording a question people have
+  answered, put the old wording in its "Sheet column" box. Otherwise new answers go into a new column.
+- **Rewording an option** leaves earlier answers in the Sheet with the old text. A guest who comes back to edit finds that one
+  answer empty and the rest filled in (since 2026-12-17; before that the whole form came back empty).
+- **Edit the existing question; don't delete and re-add it.** Saved answers are matched by the question's hidden id.
+- Two people editing at the same time overwrite each other. The last one to publish wins.
+- The "stay the night before" question keeps its old column name with "March 20, 2026" on purpose. Don't rename that column.
 
 ## 6. How the RSVP matching works (`src/lib/match.ts`)
 
@@ -339,26 +408,20 @@ If two guests could match, the guest is asked to type their full name. When a ma
 - **PJ:** owns the GitHub repo, the Vercel account (domain, environment variables, rollback, preview access), and the Google Sheet.
 - **Jedah:** collaborator on GitHub and editor on the Sheet. She decides wording and content.
 
-## 8. Known open items (updated 2026-12-03)
+## 8. Known open items (updated 2026-12-17)
 
 **For Jedah (added by PJ's agent 2026-12-03):**
 
-- [ ] Set up the Sheet deploy on this computer once (section 5, "Update the Sheet script"): `GOOGLE_SCRIPT_URL` and
+- [ ] Set up the Sheet deploy on this computer once, if not done yet (section 5, "Update the Sheet script"): `GOOGLE_SCRIPT_URL` and
       `GOOGLE_SCRIPT_SECRET` in `.env.local`, `npx -y @google/clasp@2.4.2 login` with her Google account, and
       "Google Apps Script API" On at https://script.google.com/home/usersettings. Then try `npm run sheet:deploy` with
       no code changes and check a live lookup still works. The deployment runs as PJ; if Google refuses her deploy, use
       the manual fallback in that section and tell PJ.
-- [ ] Fix the lint error from the album change (44dd51d) in `src/app/[section]/page.tsx`: "Avoid constructing JSX
-      within try/catch" (`react-hooks/error-boundaries`). Load the album inside the `try`, build the JSX after it, so
-      `npm run lint` passes again. The live site is fine; this only blocks the routine's checks.
 
 **General:**
 
-
 - [ ] The `TODO`s in `src/content.ts` (see section 1)
-- [ ] Final guest list in the Sheet
 - [ ] The Sheet's `Log` tab has test rows from setup that can be deleted
-- [ ] Before launch: a full RSVP test on a phone against the live site, then clear the test answers in the Sheet
 - [ ] Optional: custom domain (PJ, through Vercel)
-- [ ] Guest photos: Cloudflare R2 setup + Vercel env vars (section 5, "Guest photos"), then test-scan a printed card
+- [ ] Guest photos: decide on passwords, then test-scan one printed card with a real iPhone and Android before printing them all
 - [ ] Guest photos: check mobile signal / wifi at the venue; uploads need internet

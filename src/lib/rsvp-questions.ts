@@ -119,6 +119,8 @@ export function answerLengthLimit(question: Question) {
     (favoriteMemory.test(question.label) || favoriteMemory.test(answerColumn(question))) ? 1000 : 500;
 }
 
+// With enforceRequired off (loading a returning guest's saved answers), an answer that no longer fits its question, for
+// example after an option was reworded, is dropped on its own instead of throwing away everything the guest entered.
 export function cleanAnswers(questions: Question[], raw: unknown, enforceRequired = true): Answers | null {
   const input = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   const result: Answers = {};
@@ -131,10 +133,15 @@ export function cleanAnswers(questions: Question[], raw: unknown, enforceRequire
     const value = input[question.id] ?? [];
     const lengthLimit = answerLengthLimit(question);
     if (!Array.isArray(value) || value.length > (question.type === "checkboxes" ? question.options.length : 1) ||
-      value.some((item) => typeof item !== "string" || item.length > lengthLimit)) return null;
-    const answers = [...new Set(value.map((item: string) => item.trim()).filter(Boolean))];
-    if (question.options.length && answers.some((answer) => !question.options.includes(answer))) return null;
-    if (answers.some((answer) => answerProblem(question.type, answer))) return null;
+      value.some((item) => typeof item !== "string" || item.length > lengthLimit)) {
+      if (enforceRequired) return null;
+      continue;
+    }
+    let answers = [...new Set(value.map((item: string) => item.trim()).filter(Boolean))];
+    const fits = (answer: string) =>
+      (!question.options.length || question.options.includes(answer)) && !answerProblem(question.type, answer);
+    if (enforceRequired && !answers.every(fits)) return null;
+    answers = answers.filter(fits);
     if (enforceRequired && question.required && !answers.length) return null;
     if (answers.length) result[question.id] = answers;
   }
